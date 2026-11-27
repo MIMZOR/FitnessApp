@@ -6,19 +6,20 @@ namespace FitnessApp.Models
 {
     public class WorkoutSession
     {
-        [Key]
-        public int workout_session_id { get; set; }
-        public int user_id { get; set; }
-        public int day_plan_id { get; set; }
-        public DateTime session_date { get; set; }
-        public TimeSpan started_at { get; set; }
-        public TimeSpan finished_at { get; set; }
-        [MaxLength(255)]
-        public string status { get; set; } = string.Empty;
-        [MaxLength(255)]
-        public string notes { get; set; } = string.Empty;
+        public int WorkoutSessionId { get; set; }
+        public int UserId { get; set; }
+        public int DayPlanId { get; set; }
+        public DateTime SessionDate { get; set; }
+        public TimeSpan StartedAt { get; set; }
+        public TimeSpan FinishedAt { get; set; }
 
-        public DayPlan DayPlan { get; set; }
+        [MaxLength(255)]
+        public string Status { get; set; } = string.Empty;
+
+        [MaxLength(255)]
+        public string Notes { get; set; } = string.Empty;
+
+        public DayPlan DayPlan { get; set; } = null!;
         public ICollection<SetLog> SetLogs { get; set; } = new List<SetLog>();
     }
 }

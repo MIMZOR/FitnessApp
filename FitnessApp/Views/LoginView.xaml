@@ -5,10 +5,6 @@
         Title="Вход в систему" Height="550" Width="400" 
         WindowStartupLocation="CenterScreen" Background="#F0F4F8">
 
-    <Window.DataContext>
-        <vm:AuthViewModel/>
-    </Window.DataContext>
-
     <!-- Белая карточка по центру экрана -->
     <Border Background="White" CornerRadius="10" Margin="40" Padding="20">
         <Grid>

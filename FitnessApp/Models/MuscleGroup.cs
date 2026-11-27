@@ -1,14 +1,18 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 
 namespace FitnessApp.Models
 {
     public class MuscleGroup
     {
-        [Key]
-        public int muscle_group_id { get; set; }
+        public int MuscleGroupId { get; set; }
+
         [MaxLength(255)]
-        public string name { get; set; } = string.Empty;
+        public string Name { get; set; } = string.Empty;
+
         [MaxLength(255)]
-        public string description { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+
+        public ICollection<Exercise> Exercises { get; set; } = new List<Exercise>();
     }
 }

@@ -5,18 +5,44 @@ namespace FitnessApp.Data
 {
     public class AppDbContext : DbContext
     {
-        public DbSet<User> Users { get; set; }
-        public DbSet<WeekPlan> WeekPlans { get; set; }
-        public DbSet<DayPlan> DayPlans { get; set; }
-        public DbSet<WorkoutSession> WorkoutSessions { get; set; }
-        public DbSet<SetLog> SetLogs { get; set; }
-        public DbSet<MuscleGroup> MuscleGroups { get; set; }
-        public DbSet<Exercise> Exercises { get; set; }
+        public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
-        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        public DbSet<User> Users => Set<User>();
+        public DbSet<WeekPlan> WeekPlans => Set<WeekPlan>();
+        public DbSet<DayPlan> DayPlans => Set<DayPlan>();
+        public DbSet<WorkoutSession> WorkoutSessions => Set<WorkoutSession>();
+        public DbSet<SetLog> SetLogs => Set<SetLog>();
+        public DbSet<MuscleGroup> MuscleGroups => Set<MuscleGroup>();
+        public DbSet<Exercise> Exercises => Set<Exercise>();
+
+        protected override void OnModelCreating(ModelBuilder mb)
         {
-            // Используем MS SQL Server LocalDB. 
-            optionsBuilder.UseSqlServer(@"Server=(localdb)\MSSQLLocalDB;Database=FitnessAppDb;Integrated Security=True;TrustServerCertificate=True");
+            mb.Entity<WeekPlan>()
+                .HasOne(w => w.User).WithMany(u => u.WeekPlans)
+                .HasForeignKey(w => w.UserId).OnDelete(DeleteBehavior.Cascade);
+
+            mb.Entity<DayPlan>()
+                .HasOne(d => d.WeekPlan).WithMany(w => w.DayPlans)
+                .HasForeignKey(d => d.WeekPlanId).OnDelete(DeleteBehavior.Cascade);
+
+            mb.Entity<DayPlan>()
+                .HasOne(d => d.MuscleGroup).WithMany()
+                .HasForeignKey(d => d.MuscleGroupId).OnDelete(DeleteBehavior.SetNull);
+
+            mb.Entity<WorkoutSession>()
+                .HasOne(s => s.DayPlan).WithMany(d => d.WorkoutSessions)
+                .HasForeignKey(s => s.DayPlanId).OnDelete(DeleteBehavior.Cascade);
+
+            mb.Entity<SetLog>()
+                .HasOne(s => s.WorkoutSession).WithMany(w => w.SetLogs)
+                .HasForeignKey(s => s.WorkoutSessionId).OnDelete(DeleteBehavior.Cascade);
+
+            mb.Entity<Exercise>()
+                .HasOne(e => e.MuscleGroup).WithMany(m => m.Exercises)
+                .HasForeignKey(e => e.MuscleGroupId).OnDelete(DeleteBehavior.Restrict);
+
+            mb.Entity<SetLog>().Property(s => s.Weight).HasColumnType("decimal(19,0)");
+            mb.Entity<SetLog>().Property(s => s.DistanceM).HasColumnType("decimal(19,0)");
         }
     }
 }

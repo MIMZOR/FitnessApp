@@ -1,26 +1,95 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace FitnessApp.Models
 {
-    public class DayPlan
+    public partial class DayPlan : ObservableObject
     {
-        [Key]
-        public int day_plan_id { get; set; }
-        public int week_plan_id { get; set; }
-        [MaxLength(7)]
-        public string day_of_week { get; set; } = string.Empty;
-        public DateTime plan_date { get; set; }
-        public int? muscle_group_id { get; set; }
-        [MaxLength(255)]
-        public string title { get; set; } = string.Empty;
-        [MaxLength(255)]
-        public string notes { get; set; } = string.Empty;
-        public bool is_rest_day { get; set; }
+        private int _dayPlanId;
+        public int DayPlanId { get => _dayPlanId; set => SetProperty(ref _dayPlanId, value); }
 
-        public WeekPlan WeekPlan { get; set; }
-        public MuscleGroup MuscleGroup { get; set; }
+        private int _weekPlanId;
+        public int WeekPlanId { get => _weekPlanId; set => SetProperty(ref _weekPlanId, value); }
+
+        private string _dayOfWeek = string.Empty;
+        public string DayOfWeek { get => _dayOfWeek; set => SetProperty(ref _dayOfWeek, value); }
+
+        private DateTime _planDate;
+        public DateTime PlanDate { get => _planDate; set => SetProperty(ref _planDate, value); }
+
+        private int? _muscleGroupId;
+        public int? MuscleGroupId
+        {
+            get => _muscleGroupId;
+            set
+            {
+                if (SetProperty(ref _muscleGroupId, value))
+                    OnPropertyChanged(nameof(IsEmpty));
+            }
+        }
+
+        private string _title = string.Empty;
+        public string Title
+        {
+            get => _title;
+            set
+            {
+                if (SetProperty(ref _title, value))
+                    OnPropertyChanged(nameof(IsEmpty));
+            }
+        }
+
+        private string _notes = string.Empty;
+        public string Notes { get => _notes; set => SetProperty(ref _notes, value); }
+
+        private bool _isRestDay;
+        public bool IsRestDay
+        {
+            get => _isRestDay;
+            set
+            {
+                if (SetProperty(ref _isRestDay, value))
+                    OnPropertyChanged(nameof(IsEmpty));
+            }
+        }
+
+        // Синхронизируем ID и объект при выборе в ComboBox
+        private MuscleGroup? _muscleGroup;
+        public MuscleGroup? MuscleGroup
+        {
+            get => _muscleGroup;
+            set
+            {
+                if (SetProperty(ref _muscleGroup, value))
+                {
+                    MuscleGroupId = value?.MuscleGroupId;
+                }
+            }
+        }
+
+        public WeekPlan? WeekPlan { get; set; }
         public ICollection<WorkoutSession> WorkoutSessions { get; set; } = new List<WorkoutSession>();
+
+        [NotMapped]
+        public string FullDayOfWeek => DayOfWeek switch
+        {
+            "Пн" => "Понедельник",
+            "Вт" => "Вторник",
+            "Ср" => "Среда",
+            "Чт" => "Четверг",
+            "Пт" => "Пятница",
+            "Сб" => "Суббота",
+            "Вс" => "Воскресенье",
+            _ => DayOfWeek
+        };
+
+        [NotMapped]
+        public bool IsEmpty => !IsRestDay && string.IsNullOrWhiteSpace(Title) && !MuscleGroupId.HasValue;
+
+        [NotMapped]
+        public bool IsToday => PlanDate.Date == DateTime.Today;
     }
 }

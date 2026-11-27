@@ -1,20 +1,26 @@
-﻿using System.Windows;
-using System.Windows.Controls;
+﻿using System;
+using System.Windows;
+using FitnessApp.Models;
+using FitnessApp.Navigation;
+using FitnessApp.ViewModels;
 using FitnessApp.Views;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace FitnessApp.Views
 {
     public partial class DashboardWindow : Window
     {
-        public DashboardWindow()
+        private readonly IServiceProvider _provider;
+
+        public DashboardWindow(User user, IServiceProvider provider)
         {
             InitializeComponent();
-            // При запуске сразу открываем Главную
+            _provider = provider;
+            DataContext = user;
             PageTitle.Text = "Главная";
             MainContent.Content = new HomeView();
         }
 
-        // Обработчик для кнопки "Главная"
         private void Nav_Click(object sender, RoutedEventArgs e)
         {
             PageTitle.Text = "Главная";
@@ -29,11 +35,11 @@ namespace FitnessApp.Views
 
         private void Schedule_Click(object sender, RoutedEventArgs e)
         {
-            if (DataContext is FitnessApp.Models.User user)
+            PageTitle.Text = "Моё расписание";
+            MainContent.Content = new ScheduleView
             {
-                PageTitle.Text = "Моё расписание";
-                MainContent.Content = new ScheduleView(user.user_id);
-            }
+                DataContext = _provider.GetRequiredService<ScheduleViewModel>()
+            };
         }
 
         private void Statistics_Click(object sender, RoutedEventArgs e)
@@ -44,16 +50,16 @@ namespace FitnessApp.Views
 
         private void Exercises_Click(object sender, RoutedEventArgs e)
         {
-            // ИСПРАВЛЕНИЕ: Меняем заголовок при переходе
             PageTitle.Text = "Справочник упражнений";
-            MainContent.Content = new ExercisesView();
+            MainContent.Content = new ExercisesView
+            {
+                DataContext = _provider.GetRequiredService<ExerciseViewModel>()
+            };
         }
 
         private void Logout_Click(object sender, RoutedEventArgs e)
         {
-            var loginView = new LoginView();
-            loginView.Show();
-            this.Close();
+            _provider.GetRequiredService<INavigationService>().ShowLogin();
         }
     }
 }

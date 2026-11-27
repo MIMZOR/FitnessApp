@@ -1,108 +1,113 @@
 ﻿using System;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using FitnessApp.Data;
 using FitnessApp.Models;
-using System.Windows;
+using FitnessApp.Services;
 
 namespace FitnessApp.ViewModels
 {
     public partial class ScheduleViewModel : ObservableObject
     {
-        private readonly AppDbContext _context;
-        private readonly int _userId;
+        private readonly IScheduleService _service;
+        private readonly ISession _session;
+        private DateTime _weekStart;
 
         public ObservableCollection<DayPlan> WeekDays { get; } = new();
         public ObservableCollection<MuscleGroup> MuscleGroups { get; } = new();
 
-        [ObservableProperty]
-        private DayPlan? _selectedDay;
+        [ObservableProperty] private DayPlan? _selectedDay;
+        [ObservableProperty] private string _weekTitle = string.Empty;
+        [ObservableProperty] private bool _canGoPrevious; // Заблокирует кнопку "Назад" на 1-й неделе
+        [ObservableProperty] private bool _isCurrentWeek;
 
-        public ScheduleViewModel(int userId)
+        public ScheduleViewModel(IScheduleService service, ISession session)
         {
-            _context = new AppDbContext();
-            _userId = userId;
-            LoadData();
+            _service = service;
+            _session = session;
+            _weekStart = GetMonday(DateTime.Today);
+
+            LoadMuscleGroups();
+            Load();
         }
 
-        private void LoadData()
+        private static DateTime GetMonday(DateTime d)
+            => d.Date.AddDays(-(((int)d.DayOfWeek + 6) % 7));
+
+        private void LoadMuscleGroups()
         {
+            MuscleGroups.Clear();
+            foreach (var g in _service.GetMuscleGroups())
+                MuscleGroups.Add(g);
+        }
+
+        private void Load(int? preferredDayId = null)
+        {
+            var userId = _session.CurrentUser?.UserId;
+            if (userId == null) return;
+
             try
             {
-                // 1. Проверяем, существует ли пользователь в БД
-                var user = _context.Users.Find(_userId);
-                if (user == null)
-                {
-                    MessageBox.Show($"Ошибка: Пользователь с ID {_userId} не найден в базе!\nПожалуйста, зарегистрируйтесь заново.", "Ошибка авторизации");
-                    return;
-                }
+                var (week, days, displayNumber) = _service.GetOrCreateWeek(userId.Value, _weekStart);
 
-                // 2. Загружаем группы мышц
-                var groups = _context.MuscleGroups.ToList();
-                if (!groups.Any())
-                {
-                    _context.MuscleGroups.AddRange(
-                        new MuscleGroup { name = "Грудь" },
-                        new MuscleGroup { name = "Спина" },
-                        new MuscleGroup { name = "Ноги" },
-                        new MuscleGroup { name = "Руки" }
-                    );
-                    _context.SaveChanges();
-                    groups = _context.MuscleGroups.ToList();
-                }
-                foreach (var g in groups) MuscleGroups.Add(g);
+                WeekTitle = $"Неделя {displayNumber}";
+                CanGoPrevious = displayNumber > 1;
+                IsCurrentWeek = _weekStart == GetMonday(DateTime.Today);
 
-                // 3. Ищем план на текущую неделю
-                var startOfWeek = DateTime.Today.AddDays(-(int)DateTime.Today.DayOfWeek + (int)DayOfWeek.Monday);
-                var weekPlan = _context.WeekPlans.FirstOrDefault(w => w.user_id == _userId && w.week_start_date == startOfWeek);
+                WeekDays.Clear();
+                foreach (var d in days) WeekDays.Add(d);
 
-                if (weekPlan == null)
-                {
-                    // Используем объект user, чтобы EF Core точно знал, к кому привязывать
-                    weekPlan = new WeekPlan { User = user, week_start_date = startOfWeek, week_number = 1 };
-                    _context.WeekPlans.Add(weekPlan);
-                    _context.SaveChanges();
-
-                    string[] days = { "Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс" };
-                    for (int i = 0; i < 7; i++)
-                    {
-                        _context.DayPlans.Add(new DayPlan
-                        {
-                            week_plan_id = weekPlan.week_plan_id,
-                            day_of_week = days[i],
-                            plan_date = startOfWeek.AddDays(i)
-                        });
-                    }
-                    _context.SaveChanges();
-                }
-
-                var plans = _context.DayPlans.Where(d => d.week_plan_id == weekPlan.week_plan_id).OrderBy(d => d.plan_date).ToList();
-                foreach (var p in plans) WeekDays.Add(p);
-
-                SelectedDay = WeekDays.FirstOrDefault();
+                // Пытаемся сохранить выбранный день или выбираем первый
+                var today = DateTime.Today;
+                SelectedDay = (preferredDayId.HasValue
+                        ? WeekDays.FirstOrDefault(d => d.DayPlanId == preferredDayId.Value)
+                        : null)
+                    ?? WeekDays.FirstOrDefault();
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Ошибка БД: {ex.Message}\n\nВнутренняя ошибка: {ex.InnerException?.Message}", "Критическая ошибка");
+                MessageBox.Show($"Ошибка загрузки расписания: {ex.Message}", "Ошибка");
             }
+        }
+
+        [RelayCommand]
+        private void PreviousWeek()
+        {
+            if (!CanGoPrevious) return; // Защита
+            _weekStart = _weekStart.AddDays(-7);
+            Load();
+        }
+
+        [RelayCommand]
+        private void NextWeek()
+        {
+            _weekStart = _weekStart.AddDays(7);
+            Load();
+        }
+
+        [RelayCommand]
+        private void GoToCurrentWeek()
+        {
+            _weekStart = GetMonday(DateTime.Today);
+            Load();
         }
 
         [RelayCommand]
         private void SaveDayPlan()
         {
             if (SelectedDay == null) return;
-
+            var id = SelectedDay.DayPlanId;
             try
             {
-                _context.DayPlans.Update(SelectedDay);
-                _context.SaveChanges();
-                MessageBox.Show("План на день сохранен!", "Успех");
+                _service.SaveDayPlan(SelectedDay);
+                Load(id);
+                MessageBox.Show("План сохранён!", "Успех");
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Ошибка сохранения: {ex.InnerException?.Message ?? ex.Message}", "Ошибка");
+                MessageBox.Show($"Ошибка сохранения: {ex.Message}", "Ошибка");
             }
         }
     }
