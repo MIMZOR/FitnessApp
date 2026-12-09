@@ -1,9 +1,9 @@
-﻿using System.Collections.ObjectModel;
-using System.Windows;
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FitnessApp.Models;
-using FitnessApp.Services;
+using FitnessApp.Services.Interfaces;
+using System.Collections.ObjectModel;
+using System.Windows;
 
 namespace FitnessApp.ViewModels
 {

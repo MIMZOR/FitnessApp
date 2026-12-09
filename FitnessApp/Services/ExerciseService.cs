@@ -1,18 +1,10 @@
 ﻿using FitnessApp.Data;
 using FitnessApp.Models;
+using FitnessApp.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
-using System.Collections.Generic;
 
 namespace FitnessApp.Services
 {
-    public interface IExerciseService
-    {
-        List<Exercise> GetAll();
-        List<MuscleGroup> GetMuscleGroups();
-        Exercise Add(string name, string description, MuscleGroup group);
-        void Delete(Exercise exercise);
-    }
-
     public class ExerciseService : IExerciseService
     {
         private readonly IDbContextFactory<AppDbContext> _factory;
@@ -42,7 +34,7 @@ namespace FitnessApp.Services
             };
             context.Exercises.Add(exercise);
             context.SaveChanges();
-            exercise.MuscleGroup = group; // только для UI-биндинга, context уже закрыт
+            exercise.MuscleGroup = group;
             return exercise;
         }
 

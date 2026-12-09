@@ -4,7 +4,6 @@
         Title="Фитнес-Дневник" Height="900" Width="1000" 
         WindowStartupLocation="CenterScreen" Background="#F4F6F8">
 
-    <!-- РЕСУРСЫ ДОЛЖНЫ БЫТЬ СВЕРХУ, ДО ТОГО КАК ИХ ИСПОЛЬЗУЮТ -->
     <Window.Resources>
         <Style x:Key="MenuButton" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
@@ -14,7 +13,6 @@
             <Setter Property="Margin" Value="0,2"/>
             <Setter Property="FontSize" Value="15"/>
             <Setter Property="Cursor" Value="Hand"/>
-            <!-- Убираем стандартную рамку кнопки и делаем скругленные углы -->
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -59,7 +57,6 @@
 
                 <!-- Меню -->
                 <StackPanel Grid.Row="1" Margin="10,0">
-                    <!-- Улучшенные кнопки: иконка и текст выровнены идеально -->
                     <Button Click="Nav_Click" Tag="Главная" Style="{StaticResource MenuButton}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="🏠" Margin="0,0,15,0" VerticalAlignment="Center"/>

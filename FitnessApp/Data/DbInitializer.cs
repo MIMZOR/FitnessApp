@@ -1,5 +1,4 @@
-﻿using System.Linq;
-using FitnessApp.Models;
+﻿using FitnessApp.Models;
 
 namespace FitnessApp.Data
 {

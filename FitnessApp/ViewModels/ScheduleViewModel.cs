@@ -1,11 +1,9 @@
-﻿using System;
-using System.Collections.ObjectModel;
-using System.Linq;
-using System.Windows;
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FitnessApp.Models;
-using FitnessApp.Services;
+using FitnessApp.Services.Interfaces;
+using System.Collections.ObjectModel;
+using System.Windows;
 
 namespace FitnessApp.ViewModels
 {
@@ -20,7 +18,7 @@ namespace FitnessApp.ViewModels
 
         [ObservableProperty] private DayPlan? _selectedDay;
         [ObservableProperty] private string _weekTitle = string.Empty;
-        [ObservableProperty] private bool _canGoPrevious; // Заблокирует кнопку "Назад" на 1-й неделе
+        [ObservableProperty] private bool _canGoPrevious;
         [ObservableProperty] private bool _isCurrentWeek;
 
         public ScheduleViewModel(IScheduleService service, ISession session)
@@ -59,7 +57,6 @@ namespace FitnessApp.ViewModels
                 WeekDays.Clear();
                 foreach (var d in days) WeekDays.Add(d);
 
-                // Пытаемся сохранить выбранный день или выбираем первый
                 var today = DateTime.Today;
                 SelectedDay = (preferredDayId.HasValue
                         ? WeekDays.FirstOrDefault(d => d.DayPlanId == preferredDayId.Value)
@@ -75,7 +72,7 @@ namespace FitnessApp.ViewModels
         [RelayCommand]
         private void PreviousWeek()
         {
-            if (!CanGoPrevious) return; // Защита
+            if (!CanGoPrevious) return;
             _weekStart = _weekStart.AddDays(-7);
             Load();
         }

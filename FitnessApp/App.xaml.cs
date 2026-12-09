@@ -1,11 +1,10 @@
-﻿using System;
-using System.Windows;
-using FitnessApp.Data;
-using FitnessApp.Navigation;
+﻿using FitnessApp.Data;
 using FitnessApp.Services;
+using FitnessApp.Services.Interfaces;
 using FitnessApp.ViewModels;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using System.Windows;
 
 namespace FitnessApp
 {

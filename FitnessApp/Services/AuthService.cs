@@ -1,16 +1,11 @@
-﻿using FitnessApp.Data;
+﻿using FitnessApp.Converters;
+using FitnessApp.Data;
 using FitnessApp.Models;
-using FitnessApp.Repositories;
+using FitnessApp.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 namespace FitnessApp.Services
 {
-    public interface IAuthService
-    {
-        User? Login(string login, string password);
-        bool Register(string login, string firstName, string password);
-    }
-
     public class AuthService : IAuthService
     {
         private readonly IDbContextFactory<AppDbContext> _factory;

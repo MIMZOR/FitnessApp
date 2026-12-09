@@ -1,6 +1,6 @@
-﻿using System.Windows;
+﻿using FitnessApp.ViewModels;
+using System.Windows;
 using System.Windows.Controls;
-using FitnessApp.ViewModels;
 
 namespace FitnessApp.Views
 {

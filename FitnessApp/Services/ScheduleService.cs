@@ -1,17 +1,10 @@
 ﻿using FitnessApp.Data;
 using FitnessApp.Models;
+using FitnessApp.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
-using System.Collections.Generic;
 
 namespace FitnessApp.Services
 {
-    public interface IScheduleService
-    {
-        List<MuscleGroup> GetMuscleGroups();
-        (WeekPlan Week, List<DayPlan> Days, int DisplayNumber) GetOrCreateWeek(int userId, DateTime weekStartDate);
-        void SaveDayPlan(DayPlan dayPlan);
-    }
-
     public class ScheduleService : IScheduleService
     {
         private readonly IDbContextFactory<AppDbContext> _factory;
@@ -27,7 +20,6 @@ namespace FitnessApp.Services
         {
             using var context = _factory.CreateDbContext();
 
-            // 1. Ищем самую первую неделю пользователя (это будет "Неделя 1")
             var firstWeek = context.WeekPlans
                 .Where(w => w.UserId == userId)
                 .OrderBy(w => w.WeekStartDate)
@@ -35,11 +27,9 @@ namespace FitnessApp.Services
 
             if (firstWeek == null)
             {
-                // Если это первый запуск — текущая неделя становится Первой
                 firstWeek = CreateWeek(context, userId, weekStartDate);
             }
 
-            // 2. Ищем запрашиваемую неделю, если нет — создаем
             var week = context.WeekPlans
                 .FirstOrDefault(w => w.UserId == userId && w.WeekStartDate == weekStartDate);
 
@@ -48,9 +38,8 @@ namespace FitnessApp.Services
                 week = CreateWeek(context, userId, weekStartDate);
             }
 
-            // 3. Вычисляем номер недели (разница в днях делить на 7 + 1)
             int daysDiff = (weekStartDate - firstWeek.WeekStartDate).Days;
-            int displayNumber = Math.Max(1, (daysDiff / 7) + 1);
+            int displayNumber = Math.Max(1, daysDiff / 7 + 1);
 
             var days = context.DayPlans
                 .Include(d => d.MuscleGroup)
@@ -74,7 +63,6 @@ namespace FitnessApp.Services
             context.SaveChanges();
         }
 
-        // Вынесено для чистоты кода
         private WeekPlan CreateWeek(AppDbContext context, int userId, DateTime weekStartDate)
         {
             var week = new WeekPlan

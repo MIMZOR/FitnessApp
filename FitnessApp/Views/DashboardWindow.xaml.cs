@@ -1,10 +1,8 @@
-﻿using System;
-using System.Windows;
-using FitnessApp.Models;
-using FitnessApp.Navigation;
+﻿using FitnessApp.Models;
+using FitnessApp.Services.Interfaces;
 using FitnessApp.ViewModels;
-using FitnessApp.Views;
 using Microsoft.Extensions.DependencyInjection;
+using System.Windows;
 
 namespace FitnessApp.Views
 {
@@ -29,8 +27,11 @@ namespace FitnessApp.Views
 
         private void StartWorkout_Click(object sender, RoutedEventArgs e)
         {
-            PageTitle.Text = "Тренировка";
-            MessageBox.Show("Тренировка в разработке");
+            if (DataContext is User user)
+            {
+                PageTitle.Text = "Тренировка";
+                MainContent.Content = new WorkoutView { DataContext = new ViewModels.WorkoutViewModel(user.UserId) };
+            }
         }
 
         private void Schedule_Click(object sender, RoutedEventArgs e)

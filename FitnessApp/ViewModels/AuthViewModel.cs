@@ -1,8 +1,7 @@
-﻿using System.Windows;
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using FitnessApp.Navigation;
-using FitnessApp.Services;
+using FitnessApp.Services.Interfaces;
+using System.Windows;
 
 namespace FitnessApp.ViewModels
 {

@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace FitnessApp.Models
 {
@@ -8,7 +6,7 @@ namespace FitnessApp.Models
     {
         public int WorkoutSessionId { get; set; }
         public int UserId { get; set; }
-        public int DayPlanId { get; set; }
+        public int? DayPlanId { get; set; }
         public DateTime SessionDate { get; set; }
         public TimeSpan StartedAt { get; set; }
         public TimeSpan FinishedAt { get; set; }

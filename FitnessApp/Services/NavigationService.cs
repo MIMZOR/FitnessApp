@@ -1,17 +1,12 @@
 ﻿using FitnessApp.Models;
+using FitnessApp.Services.Interfaces;
 using FitnessApp.ViewModels;
 using FitnessApp.Views;
 using Microsoft.Extensions.DependencyInjection;
 using System.Windows;
 
-namespace FitnessApp.Navigation
+namespace FitnessApp.Services
 {
-    public interface INavigationService
-    {
-        void ShowLogin();
-        void ShowDashboard(User user);
-    }
-
     public class NavigationService : INavigationService
     {
         private readonly IServiceProvider _provider;
