@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 
 namespace FitnessApp.Views
 {
@@ -8,19 +8,11 @@ namespace FitnessApp.Views
     /// </summary>
     public partial class AboutWindow : Window
     {
-        /// <summary>
-        /// Конструктор окна «О проекте». Инициализирует компоненты интерфейса.
-        /// </summary>
         public AboutWindow()
         {
             InitializeComponent();
         }
 
-        /// <summary>
-        /// Закрывает окно «О проекте».
-        /// </summary>
-        /// <param name="sender">Кнопка закрытия окна.</param>
-        /// <param name="e">Аргументы события нажатия.</param>
         private void Close_Click(object sender, RoutedEventArgs e)
         {
             Close();

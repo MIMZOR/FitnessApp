@@ -1,4 +1,4 @@
-using FitnessApp.Data;
+﻿using FitnessApp.Data;
 using FitnessApp.Helpers;
 using FitnessApp.Models;
 using FitnessApp.Services.Interfaces;
@@ -14,20 +14,11 @@ namespace FitnessApp.Services.Facades
     {
         private readonly IDbContextFactory<AppDbContext> _contextFactory;
 
-        /// <summary>
-        /// Создаёт фасад с фабрикой короткоживущих контекстов базы данных.
-        /// </summary>
-        /// <param name="contextFactory">Фабрика контекстов EF Core.</param>
         public FitnessFacade(IDbContextFactory<AppDbContext> contextFactory)
         {
             _contextFactory = contextFactory;
         }
 
-        /// <summary>
-        /// Возвращает планы дней текущей календарной недели пользователя.
-        /// </summary>
-        /// <param name="userId">Идентификатор пользователя.</param>
-        /// <returns>Список из семи дней недели или пустой список, если неделя ещё не создана.</returns>
         public List<DayPlan> GetDaysForCurrentWeek(int userId)
         {
             using var context = _contextFactory.CreateDbContext();
@@ -44,11 +35,6 @@ namespace FitnessApp.Services.Facades
                 .ToList();
         }
 
-        /// <summary>
-        /// Возвращает упражнения, принадлежащие указанной группе мышц.
-        /// </summary>
-        /// <param name="muscleGroupId">Идентификатор группы мышц.</param>
-        /// <returns>Список упражнений выбранной группы.</returns>
         public List<Exercise> GetExercisesByMuscleGroup(int muscleGroupId)
         {
             using var context = _contextFactory.CreateDbContext();
@@ -58,12 +44,6 @@ namespace FitnessApp.Services.Facades
                 .ToList();
         }
 
-        /// <summary>
-        /// Находит сессию пользователя на указанный день и дату либо создаёт новую активную сессию.
-        /// </summary>
-        /// <param name="userId">Идентификатор пользователя.</param>
-        /// <param name="dayPlanId">Идентификатор плана дня.</param>
-        /// <returns>Существующая или вновь созданная тренировочная сессия.</returns>
         public WorkoutSession GetOrCreateSessionForDay(int userId, int dayPlanId)
         {
             using var context = _contextFactory.CreateDbContext();
@@ -87,15 +67,6 @@ namespace FitnessApp.Services.Facades
             return session;
         }
 
-        /// <summary>
-        /// Добавляет подход в активную сессию после проверки её статуса, существования упражнения и параметров подхода.
-        /// </summary>
-        /// <param name="sessionId">Идентификатор тренировочной сессии.</param>
-        /// <param name="exerciseId">Идентификатор упражнения.</param>
-        /// <param name="weight">Вес в килограммах; неотрицательное значение.</param>
-        /// <param name="reps">Количество повторений; положительное значение.</param>
-        /// <param name="setNumber">Порядковый номер подхода.</param>
-        /// <returns>Сохранённая запись подхода.</returns>
         public SetLog AddSet(int sessionId, int exerciseId, decimal weight, int reps, int setNumber)
         {
             if (!ValidationHelper.ValidateWorkoutSet(weight, reps, out string error))
@@ -133,11 +104,6 @@ namespace FitnessApp.Services.Facades
             return newSet;
         }
 
-        /// <summary>
-        /// Возвращает выполненные подходы указанной сессии с загруженными упражнениями.
-        /// </summary>
-        /// <param name="sessionId">Идентификатор тренировочной сессии.</param>
-        /// <returns>Подходы, упорядоченные по номеру.</returns>
         public List<SetLog> GetSetsForSession(int sessionId)
         {
             using var context = _contextFactory.CreateDbContext();
@@ -149,10 +115,6 @@ namespace FitnessApp.Services.Facades
                 .ToList();
         }
 
-        /// <summary>
-        /// Завершает активную сессию, фиксируя статус Completed и время окончания; повторное завершение не изменяет запись.
-        /// </summary>
-        /// <param name="sessionId">Идентификатор тренировочной сессии.</param>
         public void CompleteSession(int sessionId)
         {
             using var context = _contextFactory.CreateDbContext();
@@ -169,11 +131,6 @@ namespace FitnessApp.Services.Facades
             context.SaveChanges();
         }
 
-        /// <summary>
-        /// Загружает все тренировочные сессии пользователя для расчёта статистики.
-        /// </summary>
-        /// <param name="userId">Идентификатор пользователя.</param>
-        /// <returns>Сессии с подходами, упражнениями и группами мышц, упорядоченные по убыванию даты.</returns>
         public List<WorkoutSession> GetUserSessionsForStatistics(int userId)
         {
             using var context = _contextFactory.CreateDbContext();
@@ -187,10 +144,6 @@ namespace FitnessApp.Services.Facades
                 .ToList();
         }
 
-        /// <summary>
-        /// Возвращает справочник групп мышц.
-        /// </summary>
-        /// <returns>Все группы мышц из базы данных.</returns>
         public List<MuscleGroup> GetAllMuscleGroups()
         {
             using var context = _contextFactory.CreateDbContext();

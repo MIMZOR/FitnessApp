@@ -1,4 +1,5 @@
-using FitnessApp.ViewModels;
+﻿using FitnessApp.ViewModels;
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -9,19 +10,25 @@ namespace FitnessApp.Views
     /// </summary>
     public partial class LoginView : Window
     {
-        /// <summary>
-        /// Инициализирует компоненты окна входа и регистрации.
-        /// </summary>
         public LoginView()
         {
             InitializeComponent();
+            DataContextChanged += OnDataContextChanged;
         }
 
-        /// <summary>
-        /// Передаёт введённый пароль входа из PasswordBox в модель представления без хранения в обычном текстовом поле.
-        /// </summary>
-        /// <param name="sender">Элемент PasswordBox, в котором изменён пароль.</param>
-        /// <param name="e">Аргументы события изменения пароля.</param>
+        private void OnDataContextChanged(object sender, DependencyPropertyChangedEventArgs e)
+        {
+            if (e.OldValue is AuthViewModel oldVm) oldVm.PropertyChanged -= OnViewModelPropertyChanged;
+            if (e.NewValue is AuthViewModel newVm) newVm.PropertyChanged += OnViewModelPropertyChanged;
+        }
+
+        private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (sender is not AuthViewModel vm) return;
+            if (e.PropertyName == nameof(AuthViewModel.RegPassword) && string.IsNullOrEmpty(vm.RegPassword)) RegPasswordBox.Clear();
+            if (e.PropertyName == nameof(AuthViewModel.RegPasswordConfirm) && string.IsNullOrEmpty(vm.RegPasswordConfirm)) RegPasswordConfirmBox.Clear();
+        }
+
         private void LoginPasswordBox_PasswordChanged(object sender, RoutedEventArgs e)
         {
             if (DataContext is AuthViewModel vm)
@@ -30,16 +37,19 @@ namespace FitnessApp.Views
             }
         }
 
-        /// <summary>
-        /// Передаёт пароль регистрации из PasswordBox в модель представления.
-        /// </summary>
-        /// <param name="sender">Элемент PasswordBox, в котором изменён пароль.</param>
-        /// <param name="e">Аргументы события изменения пароля.</param>
         private void RegPasswordBox_PasswordChanged(object sender, RoutedEventArgs e)
         {
             if (DataContext is AuthViewModel vm)
             {
                 vm.RegPassword = ((PasswordBox)sender).Password;
+            }
+        }
+
+        private void RegPasswordConfirmBox_PasswordChanged(object sender, RoutedEventArgs e)
+        {
+            if (DataContext is AuthViewModel vm)
+            {
+                vm.RegPasswordConfirm = ((PasswordBox)sender).Password;
             }
         }
     }

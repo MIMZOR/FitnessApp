@@ -6,7 +6,9 @@ using FitnessApp.Data;
 using FitnessApp.Helpers;
 using FitnessApp.Models;
 using FitnessApp.Services;
+using FitnessApp.Services.Interfaces;
 using FitnessApp.Services.States;
+using FitnessApp.ViewModels;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 
@@ -15,7 +17,6 @@ namespace FitnessApp.Tests
     /// <summary>Модульные тесты хеширования и проверки паролей.</summary>
     public class PasswordHasherTests
     {
-        /// <summary>Проверяет, что случайная соль даёт разные хеши для одного и того же пароля.</summary>
         [Fact]
         public void HashPassword_SamePassword_ProducesDifferentSaltedHashes()
         {
@@ -25,7 +26,6 @@ namespace FitnessApp.Tests
             Assert.StartsWith("PBKDF2$", h1);
         }
 
-        /// <summary>Проверяет успешную проверку правильного пароля по новому хешу PBKDF2.</summary>
         [Fact]
         public void VerifyPassword_Pbkdf2Hash_AcceptsCorrectPassword()
         {
@@ -33,7 +33,6 @@ namespace FitnessApp.Tests
             Assert.True(PasswordHasher.VerifyPassword("TestPass1", hash));
         }
 
-        /// <summary>Проверяет отклонение неверного пароля для хеша PBKDF2.</summary>
         [Fact]
         public void VerifyPassword_Pbkdf2Hash_RejectsWrongPassword()
         {
@@ -41,7 +40,6 @@ namespace FitnessApp.Tests
             Assert.False(PasswordHasher.VerifyPassword("TestPass2", hash));
         }
 
-        /// <summary>Проверяет, что устаревший SHA-256 хеш всё ещё позволяет выполнить вход и затем может быть заменён.</summary>
         [Fact]
         public void VerifyPassword_LegacySha256_AcceptsOnlyCorrectPassword()
         {
@@ -51,8 +49,6 @@ namespace FitnessApp.Tests
             Assert.False(PasswordHasher.VerifyPassword("TestPass2", legacy));
         }
 
-        /// <summary>Проверяет, что некорректные строки не принимаются как сохранённый хеш.</summary>
-        /// <param name="malformed">Строка, не являющаяся корректным хешем.</param>
         [Theory]
         [InlineData("")]
         [InlineData("not-a-hash")]
@@ -64,7 +60,6 @@ namespace FitnessApp.Tests
             Assert.False(PasswordHasher.IsLegacyHash(malformed));
         }
 
-        /// <summary>Проверяет характеристики устаревшей функции SHA-256, используемой только для совместимости.</summary>
         [Fact]
         public void ComputeSha256Hash_ReturnsLowercaseHexOfLength64()
         {
@@ -78,7 +73,6 @@ namespace FitnessApp.Tests
     /// <summary>Модульные тесты состояний тренировки и вспомогательных свойств плана дня.</summary>
     public class WorkoutStateAndDayPlanTests
     {
-        /// <summary>Проверяет, что активное состояние разрешает запись и завершение тренировки.</summary>
         [Fact]
         public void ActiveState_AllowsAddingSetsAndFinishing()
         {
@@ -88,7 +82,6 @@ namespace FitnessApp.Tests
             Assert.Contains("активна", state.GetStatusMessage());
         }
 
-        /// <summary>Проверяет, что завершённое состояние запрещает запись и повторное завершение.</summary>
         [Fact]
         public void CompletedState_BlocksAddingSetsAndFinishing()
         {
@@ -98,7 +91,6 @@ namespace FitnessApp.Tests
             Assert.Contains("завершена", state.GetStatusMessage());
         }
 
-        /// <summary>Проверяет, что пустой тренировочный день определяется как незаполненный.</summary>
         [Fact]
         public void DayPlan_EmptyDay_IsEmpty()
         {
@@ -106,7 +98,6 @@ namespace FitnessApp.Tests
             Assert.True(day.IsEmpty);
         }
 
-        /// <summary>Проверяет, что наличие названия и группы мышц делает день заполненным.</summary>
         [Fact]
         public void DayPlan_FilledDay_IsNotEmpty()
         {
@@ -114,7 +105,6 @@ namespace FitnessApp.Tests
             Assert.False(day.IsEmpty);
         }
 
-        /// <summary>Проверяет, что день отдыха не считается незаполненным тренировочным днём.</summary>
         [Fact]
         public void DayPlan_RestDay_IsNotEmpty()
         {
@@ -122,9 +112,6 @@ namespace FitnessApp.Tests
             Assert.False(day.IsEmpty);
         }
 
-        /// <summary>Проверяет преобразование сокращённого дня недели в полное русское название.</summary>
-        /// <param name="shortName">Сокращённое либо неизвестное обозначение дня.</param>
-        /// <param name="expected">Ожидаемое отображаемое название.</param>
         [Theory]
         [InlineData("Пн", "Понедельник")]
         [InlineData("Сб", "Суббота")]
@@ -139,8 +126,6 @@ namespace FitnessApp.Tests
     /// <summary>Модульные тесты календарной нормализации недели.</summary>
     public class WeekDateHelperTests
     {
-        /// <summary>Проверяет, что для каждого из семи дней возвращается понедельник той же недели.</summary>
-        /// <param name="date">Проверяемая дата внутри недели 14–20 декабря 2026 года.</param>
         [Theory]
         [InlineData("2026-12-14")]
         [InlineData("2026-12-15")]
@@ -157,12 +142,33 @@ namespace FitnessApp.Tests
             Assert.Equal(DayOfWeek.Monday, monday.DayOfWeek);
             Assert.Equal(TimeSpan.Zero, monday.TimeOfDay);
         }
+
+        [Theory]
+        [InlineData("2026-12-16", "2026-12-14", 1)]
+        [InlineData("2026-12-16", "2026-12-16", 1)]
+        [InlineData("2026-12-16", "2026-12-20", 1)]
+        [InlineData("2026-12-16", "2026-12-21", 2)]
+        [InlineData("2026-12-20", "2026-12-14", 1)]
+        [InlineData("2026-12-20", "2026-12-21", 2)]
+        [InlineData("2026-12-16", "2026-12-28", 3)]
+        [InlineData("2026-12-16", "2027-01-04", 4)]
+        public void GetWeekNumber_CountsFromUsersRegistrationWeek(string registrationDate, string weekDate, int expected)
+        {
+            int number = WeekDateHelper.GetWeekNumber(DateTime.Parse(registrationDate), DateTime.Parse(weekDate));
+            Assert.Equal(expected, number);
+        }
+
+        [Fact]
+        public void GetWeekNumber_WeekBeforeRegistration_Throws()
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                WeekDateHelper.GetWeekNumber(new DateTime(2026, 12, 16), new DateTime(2026, 12, 7)));
+        }
     }
 
     /// <summary>Модульные тесты валидации пользовательских данных.</summary>
     public class ValidationHelperTests
     {
-        /// <summary>Проверяет, что корректные регистрационные данные принимаются.</summary>
         [Fact]
         public void ValidateRegistration_ValidData_ReturnsTrue()
         {
@@ -170,10 +176,6 @@ namespace FitnessApp.Tests
             Assert.Equal(string.Empty, error);
         }
 
-        /// <summary>Проверяет отклонение регистрационных данных, не удовлетворяющих правилам.</summary>
-        /// <param name="firstName">Проверяемое имя.</param>
-        /// <param name="login">Проверяемый логин.</param>
-        /// <param name="password">Проверяемый пароль.</param>
         [Theory]
         [InlineData("Тест", "probe", "Te1")]
         [InlineData("Тест", "probe", "testpass1")]
@@ -186,10 +188,6 @@ namespace FitnessApp.Tests
             Assert.NotEqual(string.Empty, error);
         }
 
-        /// <summary>Проверяет границы веса и количества повторений для подхода.</summary>
-        /// <param name="weight">Вес подхода.</param>
-        /// <param name="reps">Количество повторений.</param>
-        /// <param name="expected">Ожидаемый результат проверки.</param>
         [Theory]
         [InlineData(-1, 10, false)]
         [InlineData(0, 0, false)]
@@ -201,7 +199,6 @@ namespace FitnessApp.Tests
             Assert.Equal(expected, ValidationHelper.ValidateWorkoutSet((decimal)weight, reps, out _));
         }
 
-        /// <summary>Проверяет запрет дубликата упражнения без учёта регистра и ограничения длины.</summary>
         [Fact]
         public void ValidateExercise_DuplicateAndTooLongName_ReturnsFalse()
         {
@@ -211,7 +208,6 @@ namespace FitnessApp.Tests
             Assert.True(ValidationHelper.ValidateExercise("Новое упражнение", "Описание", existing, out _));
         }
 
-        /// <summary>Проверяет валидацию плана дня: пустой тренировочный день отклоняется, день отдыха допускается.</summary>
         [Fact]
         public void ValidateDayPlan_EmptyTrainingRejectedAndRestDayAllowed()
         {
@@ -220,12 +216,18 @@ namespace FitnessApp.Tests
             Assert.False(ValidationHelper.ValidateDayPlan(training, out _));
             Assert.True(ValidationHelper.ValidateDayPlan(rest, out _));
         }
+
+        [Fact]
+        public void SetLog_Volume_MultipliesDecimalWeightByReps()
+        {
+            var set = new SetLog { Weight = 62.5m, Reps = 8 };
+            Assert.Equal(500m, set.Volume);
+        }
     }
 
     /// <summary>Модульные тесты расчёта статистики без обращения к базе данных.</summary>
     public class WorkoutStatisticsCalculatorTests
     {
-        /// <summary>Проверяет, что активные тренировки не входят в итоги и статистику по группам мышц.</summary>
         [Fact]
         public void Calculate_UsesOnlyCompletedSessions()
         {
@@ -259,7 +261,6 @@ namespace FitnessApp.Tests
             Assert.Equal(1120m, onlyGroup.Volume);
         }
 
-        /// <summary>Проверяет нулевые итоги при отсутствии завершённых тренировок.</summary>
         [Fact]
         public void Calculate_NoCompletedSessions_ReturnsZeroes()
         {
@@ -275,7 +276,6 @@ namespace FitnessApp.Tests
     /// <summary>Проверки конфигурации модели данных, не требующие подключения к серверу.</summary>
     public class ModelConfigurationTests
     {
-        /// <summary>Проверяет запрет каскадного удаления подходов вместе с упражнением, внешний ключ пользователя и уникальность логина.</summary>
         [Fact]
         public void Model_ProtectsHistoryAndLinksWorkoutSessionsToUsers()
         {
@@ -296,5 +296,93 @@ namespace FitnessApp.Tests
             Assert.True(loginIndex.IsUnique);
             Assert.Equal("UX_Users_Login", loginIndex.GetDatabaseName());
         }
+    }
+
+    /// <summary>Проверки сценариев тренировки без обращения к базе данных.</summary>
+    public class WorkoutViewModelTests
+    {
+        [Fact]
+        public void ConstructorAndEmptyScheduleRefresh_DoNotShowModalWarnings()
+        {
+            var dialogs = new FakeDialogs();
+            var facade = new FakeFacade { Days = new List<DayPlan>() };
+            var vm = new WorkoutViewModel(facade, new Session { CurrentUser = new User { UserId = 7 } }, dialogs);
+
+            Assert.Equal(0, dialogs.WarningCount);
+            vm.Refresh();
+
+            Assert.Equal(0, dialogs.WarningCount);
+            Assert.True(vm.IsScheduleEmpty);
+            Assert.False(vm.IsWorkoutActive);
+        }
+
+        [Fact]
+        public void Refresh_AutoSelectsPlannedDayAndPrefillsLastSet()
+        {
+            var dialogs = new FakeDialogs();
+            var exercise = new Exercise { ExerciseId = 1, Name = "Жим штанги лежа", MuscleGroupId = 1 };
+            var today = new DayPlan { DayPlanId = 5, DayOfWeek = "Ср", PlanDate = DateTime.Today, MuscleGroupId = 1, IsRestDay = false };
+            var facade = new FakeFacade { Days = new List<DayPlan> { today }, Exercises = new List<Exercise> { exercise } };
+            facade.Sets.Add(new SetLog { SetNumber = 1, ExerciseId = 1, Weight = 50m, Reps = 8, Exercise = exercise });
+            var vm = new WorkoutViewModel(facade, new Session { CurrentUser = new User { UserId = 7 } }, dialogs);
+
+            vm.Refresh();
+
+            Assert.Same(today, vm.SelectedDay);
+            Assert.True(vm.IsWorkoutActive);
+            Assert.Single(vm.AvailableExercises);
+            Assert.Equal(0, dialogs.WarningCount);
+            vm.SelectedExercise = exercise;
+            Assert.Equal(50m, vm.InputWeight);
+            Assert.Equal(8, vm.InputReps);
+
+            vm.IncreaseWeightCommand.Execute(null);
+            vm.IncreaseRepsCommand.Execute(null);
+            Assert.Equal(52.5m, vm.InputWeight);
+            Assert.Equal(9, vm.InputReps);
+
+            vm.AddSetCommand.Execute(null);
+            Assert.Equal(2, vm.SetLogs.Count);
+            Assert.Equal(2, vm.SessionSetsCount);
+            Assert.Equal(50m * 8 + 52.5m * 9, vm.SessionVolume);
+            Assert.Equal(0, dialogs.ErrorCount);
+        }
+    }
+
+    /// <summary>Тестовый сервис диалогов, подсчитывающий предупреждения и ошибки.</summary>
+    public sealed class FakeDialogs : IUserDialogService
+    {
+        public int WarningCount { get; private set; }
+        public int ErrorCount { get; private set; }
+        public void ShowInfo(string message, string caption) { }
+        public void ShowWarning(string message, string caption) => WarningCount++;
+        public void ShowError(string message, string caption) => ErrorCount++;
+        public bool Confirm(string message, string caption) => true;
+        public void ShowAbout() { }
+    }
+
+    /// <summary>Тестовый фасад, предоставляющий заранее подготовленные расписание, упражнения и подходы.</summary>
+    public sealed class FakeFacade : IFitnessFacade
+    {
+        public List<DayPlan> Days { get; set; } = new();
+        public List<Exercise> Exercises { get; set; } = new();
+        public List<SetLog> Sets { get; } = new();
+        private int _nextSetId = 100;
+
+        public List<DayPlan> GetDaysForCurrentWeek(int userId) => Days;
+        public List<Exercise> GetExercisesByMuscleGroup(int muscleGroupId) => Exercises.Where(e => e.MuscleGroupId == muscleGroupId).ToList();
+        public WorkoutSession GetOrCreateSessionForDay(int userId, int dayPlanId) => new() { WorkoutSessionId = 1, DayPlanId = dayPlanId, Status = "Active" };
+        public List<SetLog> GetSetsForSession(int sessionId) => Sets;
+
+        public SetLog AddSet(int sessionId, int exerciseId, decimal weight, int reps, int setNumber)
+        {
+            var set = new SetLog { SetLogId = _nextSetId++, WorkoutSessionId = sessionId, ExerciseId = exerciseId, Weight = weight, Reps = reps, SetNumber = setNumber };
+            Sets.Add(set);
+            return set;
+        }
+
+        public void CompleteSession(int sessionId) { }
+        public List<WorkoutSession> GetUserSessionsForStatistics(int userId) => new();
+        public List<MuscleGroup> GetAllMuscleGroups() => new();
     }
 }

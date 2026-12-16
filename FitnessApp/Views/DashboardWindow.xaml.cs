@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 
 namespace FitnessApp.Views
 {
@@ -8,9 +8,6 @@ namespace FitnessApp.Views
     /// </summary>
     public partial class DashboardWindow : Window
     {
-        /// <summary>
-        /// Инициализирует компоненты главного окна; модель представления задаётся сервисом навигации.
-        /// </summary>
         public DashboardWindow()
         {
             InitializeComponent();

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -15,10 +15,6 @@ namespace FitnessApp.Services.States
 
         public bool CanFinish => false;
 
-        /// <summary>
-        /// Возвращает текст статуса для завершённой тренировки.
-        /// </summary>
-        /// <returns>Сообщение о завершении тренировки.</returns>
         public string GetStatusMessage() => "Тренировка завершена. Отличная работа!";
     }
 }

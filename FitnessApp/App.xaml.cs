@@ -1,4 +1,4 @@
-using FitnessApp.Data;
+﻿using FitnessApp.Data;
 using FitnessApp.Services;
 using FitnessApp.Services.Facades;
 using FitnessApp.Services.Interfaces;
@@ -16,17 +16,8 @@ namespace FitnessApp
     /// </summary>
     public partial class App : Application
     {
-        /// <summary>
-        /// Глобальный контейнер сервисов приложения, созданный в OnStartup.
-        /// </summary>
         public static IServiceProvider Services { get; private set; } = null!;
 
-        /// <summary>
-        /// Запускает приложение, регистрирует сервисы и модели представления,
-        /// инициализирует базу данных и открывает окно входа. Ошибки запуска перехватываются
-        /// и выводятся пользователю без аварийного завершения.
-        /// </summary>
-        /// <param name="e">Аргументы запуска приложения.</param>
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
@@ -75,11 +66,6 @@ namespace FitnessApp
             }
         }
 
-        /// <summary>
-        /// Перехватывает необработанные исключения потока WPF, информирует пользователя и предотвращает аварийный останов.
-        /// </summary>
-        /// <param name="sender">Источник события диспетчера.</param>
-        /// <param name="e">Аргументы необработанного исключения с возможностью установить обработанный признак.</param>
         private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
         {
             e.Handled = true;
@@ -90,10 +76,6 @@ namespace FitnessApp
                 MessageBoxImage.Error);
         }
 
-        /// <summary>
-        /// Освобождает контейнер внедрения зависимостей при завершении приложения.
-        /// </summary>
-        /// <param name="e">Аргументы завершения приложения.</param>
         protected override void OnExit(ExitEventArgs e)
         {
             (Services as IDisposable)?.Dispose();

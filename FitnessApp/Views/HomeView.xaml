@@ -1,9 +1,83 @@
-﻿<UserControl x:Class="FitnessApp.Views.HomeView"
+<UserControl x:Class="FitnessApp.Views.HomeView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Grid>
-        <TextBlock Text="Добро пожаловать в FitnessApp! Выберите раздел в меню слева." 
-                   FontSize="20" Foreground="#7F8C8D" 
-                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
-    </Grid>
+    <UserControl.Resources>
+        <Style x:Key="HomeButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="VerticalContentAlignment" Value="Stretch"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Card" Background="White" CornerRadius="8" BorderBrush="#D5DBDB" BorderThickness="1" Padding="16,13">
+                            <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Card" Property="Background" Value="#F5FAFF"/>
+                                <Setter TargetName="Card" Property="BorderBrush" Value="#85C1E9"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel>
+            <Border Background="#2C3E50" CornerRadius="10" Padding="24,20" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="{Binding TodayText}" FontFamily="Segoe UI" FontSize="12" Foreground="#85C1E9"/>
+                    <TextBlock Text="{Binding WelcomeTitle}" FontFamily="Segoe UI" FontSize="27" FontWeight="Bold" Foreground="White" Margin="0,5,0,0"/>
+                    <TextBlock Text="Здесь можно составить расписание, записать тренировку и посмотреть статистику." FontFamily="Segoe UI" FontSize="14" Foreground="#D6EAF8" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="Разделы приложения" FontFamily="Segoe UI" FontSize="17" FontWeight="Bold" Foreground="#2C3E50" Margin="2,0,0,9"/>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <Button Grid.Row="0" Grid.Column="0" Style="{StaticResource HomeButton}" Command="{Binding OpenScheduleCommand}" Margin="0,0,6,10">
+                    <StackPanel>
+                        <TextBlock Text="Расписание" FontFamily="Segoe UI" FontSize="15" FontWeight="Bold" Foreground="#2C3E50"/>
+                        <TextBlock Text="План тренировок и дней отдыха на неделю" FontFamily="Segoe UI" FontSize="12" Foreground="#7F8C8D" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                    </StackPanel>
+                </Button>
+
+                <Button Grid.Row="0" Grid.Column="1" Style="{StaticResource HomeButton}" Command="{Binding OpenWorkoutCommand}" Margin="6,0,0,10">
+                    <StackPanel>
+                        <TextBlock Text="Тренировка" FontFamily="Segoe UI" FontSize="15" FontWeight="Bold" Foreground="#2C3E50"/>
+                        <TextBlock Text="Запись подходов: упражнение, вес и повторения" FontFamily="Segoe UI" FontSize="12" Foreground="#7F8C8D" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                    </StackPanel>
+                </Button>
+
+                <Button Grid.Row="1" Grid.Column="0" Style="{StaticResource HomeButton}" Command="{Binding OpenExercisesCommand}" Margin="0,0,6,0">
+                    <StackPanel>
+                        <TextBlock Text="Упражнения" FontFamily="Segoe UI" FontSize="15" FontWeight="Bold" Foreground="#2C3E50"/>
+                        <TextBlock Text="Справочник базовых и собственных упражнений" FontFamily="Segoe UI" FontSize="12" Foreground="#7F8C8D" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                    </StackPanel>
+                </Button>
+
+                <Button Grid.Row="1" Grid.Column="1" Style="{StaticResource HomeButton}" Command="{Binding OpenStatisticsCommand}" Margin="6,0,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Статистика" FontFamily="Segoe UI" FontSize="15" FontWeight="Bold" Foreground="#2C3E50"/>
+                        <TextBlock Text="Тренировки, подходы, повторения и тоннаж" FontFamily="Segoe UI" FontSize="12" Foreground="#7F8C8D" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                    </StackPanel>
+                </Button>
+            </Grid>
+
+            <TextBlock Text="Начните с раздела «Расписание»: отметьте тренировочные дни и группы мышц." FontFamily="Segoe UI" FontSize="12" Foreground="#7F8C8D" TextWrapping="Wrap" Margin="2,14,0,0"/>
+        </StackPanel>
+    </ScrollViewer>
 </UserControl>

@@ -36,5 +36,8 @@ namespace FitnessApp.Models
         public string Notes { get; set; } = string.Empty;
 
         public WorkoutSession? WorkoutSession { get; set; }
+
+        [NotMapped]
+        public decimal Volume => Weight * Reps;
     }
 }

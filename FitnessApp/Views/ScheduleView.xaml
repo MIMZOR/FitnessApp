@@ -63,7 +63,7 @@
                 <Button Grid.Column="0" Command="{Binding PreviousWeekCommand}"
                         Content="◄" FontSize="16" Width="40" Height="40"
                         Background="#F0F4F8" Foreground="#2C3E50" BorderThickness="0"
-                        Cursor="Hand"/>
+                        Cursor="Hand" IsEnabled="{Binding IsFirstWeek, Converter={StaticResource InverseBool}}"/>
 
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                     <TextBlock Text="{Binding WeekTitle}" FontSize="20" FontWeight="Bold"

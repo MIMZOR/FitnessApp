@@ -1,4 +1,4 @@
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FitnessApp.Models;
 using FitnessApp.Services.Interfaces;
@@ -23,16 +23,6 @@ namespace FitnessApp.ViewModels
         [ObservableProperty] private string _pageTitle = "Главная";
         [ObservableProperty] private string _userName = string.Empty;
 
-        /// <summary>
-        /// Создаёт модель представления главного окна с внедрёнными страницами и сервисами навигации.
-        /// </summary>
-        /// <param name="workout">Модель представления тренировки.</param>
-        /// <param name="schedule">Модель представления расписания.</param>
-        /// <param name="exercises">Модель представления справочника упражнений.</param>
-        /// <param name="statistics">Модель представления статистики.</param>
-        /// <param name="session">Хранилище текущего пользователя.</param>
-        /// <param name="navigation">Сервис перехода между окнами.</param>
-        /// <param name="dialogs">Сервис пользовательских сообщений и окна «О проекте».</param>
         public DashboardViewModel(
             WorkoutViewModel workout,
             ScheduleViewModel schedule,
@@ -51,30 +41,25 @@ namespace FitnessApp.ViewModels
             _dialogs = dialogs;
         }
 
-        /// <summary>
-        /// Инициализирует главное окно данными вошедшего пользователя и открывает стартовую страницу.
-        /// </summary>
-        /// <param name="user">Пользователь, успешно прошедший аутентификацию.</param>
         public void Initialize(User user)
         {
             UserName = user.FirstName;
             PageTitle = "Главная";
-            CurrentPage = new HomeViewModel();
+            CurrentPage = CreateHome();
         }
 
-        /// <summary>
-        /// Открывает стартовую страницу главного окна.
-        /// </summary>
+        private HomeViewModel CreateHome()
+        {
+            return new HomeViewModel(UserName, OpenScheduleCommand, OpenWorkoutCommand, OpenExercisesCommand, OpenStatisticsCommand);
+        }
+
         [RelayCommand]
         private void ShowHome()
         {
             PageTitle = "Главная";
-            CurrentPage = new HomeViewModel();
+            CurrentPage = CreateHome();
         }
 
-        /// <summary>
-        /// Обновляет расписание и открывает страницу тренировки.
-        /// </summary>
         [RelayCommand]
         private void OpenWorkout()
         {
@@ -83,9 +68,6 @@ namespace FitnessApp.ViewModels
             CurrentPage = _workout;
         }
 
-        /// <summary>
-        /// Открывает страницу недельного расписания.
-        /// </summary>
         [RelayCommand]
         private void OpenSchedule()
         {
@@ -93,9 +75,6 @@ namespace FitnessApp.ViewModels
             CurrentPage = _schedule;
         }
 
-        /// <summary>
-        /// Обновляет показатели и открывает страницу статистики.
-        /// </summary>
         [RelayCommand]
         private void OpenStatistics()
         {
@@ -104,9 +83,6 @@ namespace FitnessApp.ViewModels
             CurrentPage = _statistics;
         }
 
-        /// <summary>
-        /// Открывает страницу справочника упражнений.
-        /// </summary>
         [RelayCommand]
         private void OpenExercises()
         {
@@ -114,18 +90,12 @@ namespace FitnessApp.ViewModels
             CurrentPage = _exercises;
         }
 
-        /// <summary>
-        /// Открывает модальное окно со сведениями о курсовом проекте.
-        /// </summary>
         [RelayCommand]
         private void ShowAbout()
         {
             _dialogs.ShowAbout();
         }
 
-        /// <summary>
-        /// Завершает сеанс пользователя и возвращает окно входа.
-        /// </summary>
         [RelayCommand]
         private void Logout()
         {

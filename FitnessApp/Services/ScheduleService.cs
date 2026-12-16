@@ -1,9 +1,8 @@
-using FitnessApp.Data;
+﻿using FitnessApp.Data;
 using FitnessApp.Helpers;
 using FitnessApp.Models;
 using FitnessApp.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
-using System.Globalization;
 
 namespace FitnessApp.Services
 {
@@ -14,19 +13,11 @@ namespace FitnessApp.Services
     {
         private readonly AppDbContext _context;
 
-        /// <summary>
-        /// Создаёт сервис расписания с внедрённым контекстом базы данных.
-        /// </summary>
-        /// <param name="context">Контекст EF Core для работы с планами тренировок.</param>
         public ScheduleService(AppDbContext context)
         {
             _context = context;
         }
 
-        /// <summary>
-        /// Возвращает справочник групп мышц, при необходимости заполняя его начальными значениями.
-        /// </summary>
-        /// <returns>Список групп мышц.</returns>
         public List<MuscleGroup> GetMuscleGroups()
         {
             var groups = _context.MuscleGroups.ToList();
@@ -44,15 +35,12 @@ namespace FitnessApp.Services
             return groups;
         }
 
-        /// <summary>
-        /// Находит недельный план пользователя или создаёт его вместе с семью планами дней.
-        /// </summary>
-        /// <param name="userId">Идентификатор пользователя.</param>
-        /// <param name="weekStartDate">Любая дата выбранной недели; нормализуется к понедельнику.</param>
-        /// <returns>Недельный план, список его дней и смещение номера недели относительно текущей.</returns>
         public (WeekPlan Week, List<DayPlan> Days, int DisplayNumber) GetOrCreateWeek(int userId, DateTime weekStartDate)
         {
             var start = WeekDateHelper.GetMonday(weekStartDate);
+            var user = _context.Users.AsNoTracking().FirstOrDefault(u => u.UserId == userId)
+                ?? throw new InvalidOperationException("Пользователь не найден.");
+            int displayNumber = WeekDateHelper.GetWeekNumber(user.CreatedAt, start);
 
             var weekPlan = _context.WeekPlans
                 .FirstOrDefault(w => w.UserId == userId && w.WeekStartDate == start);
@@ -63,7 +51,7 @@ namespace FitnessApp.Services
                 {
                     UserId = userId,
                     WeekStartDate = start,
-                    WeekNumber = ISOWeek.GetWeekOfYear(start),
+                    WeekNumber = displayNumber,
                     CreatedAt = DateTime.Now
                 };
                 _context.WeekPlans.Add(weekPlan);
@@ -83,6 +71,11 @@ namespace FitnessApp.Services
                 }
                 _context.SaveChanges();
             }
+            else if (weekPlan.WeekNumber != displayNumber)
+            {
+                weekPlan.WeekNumber = displayNumber;
+                _context.SaveChanges();
+            }
 
             var daysList = _context.DayPlans
                 .Include(d => d.MuscleGroup)
@@ -90,15 +83,9 @@ namespace FitnessApp.Services
                 .OrderBy(d => d.PlanDate)
                 .ToList();
 
-            int displayNumber = (int)((start - WeekDateHelper.GetMonday(DateTime.Today)).TotalDays / 7);
-
             return (weekPlan, daysList, displayNumber);
         }
 
-        /// <summary>
-        /// Сохраняет название, группу мышц, заметки и признак отдыха существующего плана дня.
-        /// </summary>
-        /// <param name="dayPlan">План дня с изменёнными значениями.</param>
         public void SaveDayPlan(DayPlan dayPlan)
         {
             var existing = _context.DayPlans.FirstOrDefault(d => d.DayPlanId == dayPlan.DayPlanId);

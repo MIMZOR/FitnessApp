@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace FitnessApp.Models
@@ -32,9 +32,6 @@ namespace FitnessApp.Models
 
         public ICollection<SetLog> SetLogs { get; set; } = new List<SetLog>();
 
-        /// <summary>
-        /// Локализованное представление статуса тренировки для интерфейса.
-        /// </summary>
         [NotMapped]
         public string StatusDisplay => Status switch
         {

@@ -1,4 +1,4 @@
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FitnessApp.Helpers;
 using FitnessApp.Services.Interfaces;
@@ -19,16 +19,11 @@ namespace FitnessApp.ViewModels
         [ObservableProperty] private string _password = string.Empty;
         [ObservableProperty] private string _firstName = string.Empty;
         [ObservableProperty] private string _regPassword = string.Empty;
+        [ObservableProperty] private string _regPasswordConfirm = string.Empty;
         [ObservableProperty] private string _validationError = string.Empty;
         [ObservableProperty] private bool _isBusy;
+        [ObservableProperty] private int _selectedAuthTab;
 
-        /// <summary>
-        /// Создаёт модель представления аутентификации.
-        /// </summary>
-        /// <param name="authService">Сервис проверки учётных данных.</param>
-        /// <param name="navigationService">Сервис перехода между окнами.</param>
-        /// <param name="session">Хранилище текущего пользователя.</param>
-        /// <param name="dialogs">Сервис информационных и ошибочных сообщений.</param>
         public AuthViewModel(IAuthService authService, INavigationService navigationService, ISession session, IUserDialogService dialogs)
         {
             _authService = authService;
@@ -37,9 +32,11 @@ namespace FitnessApp.ViewModels
             _dialogs = dialogs;
         }
 
-        /// <summary>
-        /// Выполняет вход, проверяет учётные данные и открывает главное окно при успехе.
-        /// </summary>
+        partial void OnSelectedAuthTabChanged(int value)
+        {
+            ValidationError = string.Empty;
+        }
+
         [RelayCommand]
         private void LoginAction()
         {
@@ -80,9 +77,6 @@ namespace FitnessApp.ViewModels
             }
         }
 
-        /// <summary>
-        /// Проверяет регистрационные данные и создаёт новую учётную запись.
-        /// </summary>
         [RelayCommand]
         private void RegisterAction()
         {
@@ -96,13 +90,23 @@ namespace FitnessApp.ViewModels
                 return;
             }
 
+            if (!string.Equals(RegPassword, RegPasswordConfirm, StringComparison.Ordinal))
+            {
+                ValidationError = "Пароли не совпадают. Введите одинаковый пароль в оба поля.";
+                _dialogs.ShowWarning(ValidationError, "Пароли не совпадают");
+                return;
+            }
+
             try
             {
                 IsBusy = true;
                 if (_authService.Register(Login, FirstName, RegPassword))
                 {
                     RegPassword = string.Empty;
-                    _dialogs.ShowInfo("Успешно зарегистрирован! Теперь войдите.", "Успех");
+                    RegPasswordConfirm = string.Empty;
+                    Password = string.Empty;
+                    SelectedAuthTab = 0;
+                    _dialogs.ShowInfo("Аккаунт создан! Теперь войдите, используя выбранный логин и пароль.", "Регистрация завершена");
                 }
                 else
                 {

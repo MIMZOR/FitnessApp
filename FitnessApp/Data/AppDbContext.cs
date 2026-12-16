@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using FitnessApp.Models;
 
 namespace FitnessApp.Data
@@ -22,21 +22,10 @@ namespace FitnessApp.Data
 
         public DbSet<Exercise> Exercises { get; set; }
 
-        /// <summary>
-        /// Создаёт контекст без явно переданных параметров; строка подключения задаётся в OnConfiguring.
-        /// </summary>
         public AppDbContext() { }
 
-        /// <summary>
-        /// Создаёт контекст с параметрами, переданными контейнером внедрения зависимостей.
-        /// </summary>
-        /// <param name="options">Параметры конфигурации контекста EF Core.</param>
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
-        /// <summary>
-        /// Настраивает резервное подключение к локальной базе FitnessAppDb экземпляра MSSQLLocalDB.
-        /// </summary>
-        /// <param name="optionsBuilder">Построитель параметров контекста.</param>
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             if (!optionsBuilder.IsConfigured)
@@ -45,11 +34,6 @@ namespace FitnessApp.Data
             }
         }
 
-        /// <summary>
-        /// Настраивает связи и правила удаления: история подходов защищена от каскадного удаления упражнения,
-        /// а тренировочные сессии связаны с пользователем внешним ключом.
-        /// </summary>
-        /// <param name="modelBuilder">Построитель модели EF Core.</param>
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);

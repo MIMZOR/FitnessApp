@@ -1,5 +1,4 @@
-using System.Collections.ObjectModel;
-using System.Globalization;
+﻿using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FitnessApp.Helpers;
@@ -18,6 +17,7 @@ namespace FitnessApp.ViewModels
         private readonly ISession _session;
         private readonly IUserDialogService _dialogs;
         private DateTime _currentWeekStart;
+        private readonly DateTime _firstWeekStart;
 
         public ObservableCollection<DayPlan> WeekDays { get; } = new();
         public ObservableCollection<MuscleGroup> MuscleGroups { get; } = new();
@@ -25,22 +25,19 @@ namespace FitnessApp.ViewModels
         [ObservableProperty] private DayPlan? _selectedDay;
         [ObservableProperty] private int _displayNumber;
 
-        public string WeekTitle => $"Неделя {ISOWeek.GetWeekOfYear(_currentWeekStart)}, {_currentWeekStart:yyyy}";
+        public string WeekTitle => $"Неделя {DisplayNumber} · {_currentWeekStart:dd.MM}–{_currentWeekStart.AddDays(6):dd.MM.yyyy}";
 
         public bool IsCurrentWeek => _currentWeekStart.Date == WeekDateHelper.GetMonday(DateTime.Today).Date;
 
-        /// <summary>
-        /// Создаёт модель представления расписания и загружает текущую неделю пользователя.
-        /// </summary>
-        /// <param name="scheduleService">Сервис недельных и дневных планов.</param>
-        /// <param name="session">Хранилище текущего пользователя.</param>
-        /// <param name="dialogs">Сервис пользовательских сообщений.</param>
+        public bool IsFirstWeek => _currentWeekStart.Date <= _firstWeekStart.Date;
+
         public ScheduleViewModel(IScheduleService scheduleService, ISession session, IUserDialogService dialogs)
         {
             _scheduleService = scheduleService;
             _session = session;
             _dialogs = dialogs;
             _currentWeekStart = WeekDateHelper.GetMonday(DateTime.Today);
+            _firstWeekStart = WeekDateHelper.GetMonday(session.CurrentUser?.CreatedAt ?? DateTime.Today);
 
             try
             {
@@ -53,9 +50,6 @@ namespace FitnessApp.ViewModels
             }
         }
 
-        /// <summary>
-        /// Загружает справочник групп мышц для выбора в форме дня.
-        /// </summary>
         private void LoadMuscleGroups()
         {
             MuscleGroups.Clear();
@@ -65,10 +59,6 @@ namespace FitnessApp.ViewModels
             }
         }
 
-        /// <summary>
-        /// Загружает или создаёт недельный план, заполняет коллекцию дней и выбирает сегодняшний день.
-        /// </summary>
-        /// <param name="weekDate">Любая дата загружаемой недели.</param>
         private void LoadWeek(DateTime weekDate)
         {
             int userId = _session.CurrentUser?.UserId ?? 0;
@@ -88,39 +78,28 @@ namespace FitnessApp.ViewModels
 
             OnPropertyChanged(nameof(WeekTitle));
             OnPropertyChanged(nameof(IsCurrentWeek));
+            OnPropertyChanged(nameof(IsFirstWeek));
         }
 
-        /// <summary>
-        /// Переключает расписание на предыдущую неделю.
-        /// </summary>
         [RelayCommand]
         private void PreviousWeek()
         {
+            if (IsFirstWeek) return;
             LoadWeekSafe(_currentWeekStart.AddDays(-7));
         }
 
-        /// <summary>
-        /// Переключает расписание на следующую неделю.
-        /// </summary>
         [RelayCommand]
         private void NextWeek()
         {
             LoadWeekSafe(_currentWeekStart.AddDays(7));
         }
 
-        /// <summary>
-        /// Возвращает расписание к текущей календарной неделе.
-        /// </summary>
         [RelayCommand]
         private void GoToCurrentWeek()
         {
             LoadWeekSafe(WeekDateHelper.GetMonday(DateTime.Today));
         }
 
-        /// <summary>
-        /// Изменяет выбранную неделю с обработкой ошибок базы данных и сохраняет состояние навигации только при успехе.
-        /// </summary>
-        /// <param name="newWeekStart">Новая дата начала недели.</param>
         private void LoadWeekSafe(DateTime newWeekStart)
         {
             try
@@ -134,9 +113,6 @@ namespace FitnessApp.ViewModels
             }
         }
 
-        /// <summary>
-        /// Проверяет и сохраняет план выбранного дня, после чего перечитывает неделю из базы данных.
-        /// </summary>
         [RelayCommand]
         private void SaveDayPlan()
         {

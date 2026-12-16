@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -20,9 +20,6 @@ namespace FitnessApp.Views
     /// </summary>
     public partial class WorkoutView : UserControl
     {
-        /// <summary>
-        /// Инициализирует компоненты представления тренировки.
-        /// </summary>
         public WorkoutView()
         {
             InitializeComponent();

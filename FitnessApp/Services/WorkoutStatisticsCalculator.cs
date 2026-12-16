@@ -7,30 +7,15 @@ namespace FitnessApp.Services
     /// </summary>
     public sealed class WorkoutStatistics
     {
-        /// <summary>
-        /// Количество завершённых тренировочных сессий.
-        /// </summary>
-        public int TotalWorkouts { get; init; }
+        public int TotalWorkouts { get; set; }
 
-        /// <summary>
-        /// Общее количество подходов в завершённых тренировках.
-        /// </summary>
-        public int TotalSets { get; init; }
+        public int TotalSets { get; set; }
 
-        /// <summary>
-        /// Общее количество повторений в завершённых тренировках.
-        /// </summary>
-        public int TotalReps { get; init; }
+        public int TotalReps { get; set; }
 
-        /// <summary>
-        /// Суммарный тоннаж (вес, умноженный на повторения) в килограммах.
-        /// </summary>
-        public decimal TotalVolume { get; init; }
+        public decimal TotalVolume { get; set; }
 
-        /// <summary>
-        /// Показатели по группам мышц, в которых есть хотя бы один выполненный подход.
-        /// </summary>
-        public IReadOnlyList<MuscleGroupVolume> MuscleGroups { get; init; } = Array.Empty<MuscleGroupVolume>();
+        public List<MuscleGroupVolume> MuscleGroups { get; set; } = new();
     }
 
     /// <summary>
@@ -38,20 +23,11 @@ namespace FitnessApp.Services
     /// </summary>
     public sealed class MuscleGroupVolume
     {
-        /// <summary>
-        /// Название группы мышц.
-        /// </summary>
-        public string GroupName { get; init; } = string.Empty;
+        public string GroupName { get; set; } = string.Empty;
 
-        /// <summary>
-        /// Количество выполненных подходов группы.
-        /// </summary>
-        public int SetsCount { get; init; }
+        public int SetsCount { get; set; }
 
-        /// <summary>
-        /// Суммарный тоннаж группы в килограммах.
-        /// </summary>
-        public decimal Volume { get; init; }
+        public decimal Volume { get; set; }
     }
 
     /// <summary>
@@ -59,12 +35,6 @@ namespace FitnessApp.Services
     /// </summary>
     public static class WorkoutStatisticsCalculator
     {
-        /// <summary>
-        /// Рассчитывает итоговые показатели и распределение объёма по группам мышц.
-        /// </summary>
-        /// <param name="sessions">Все сессии пользователя, включая активные.</param>
-        /// <param name="groups">Справочник групп мышц для формирования строк статистики.</param>
-        /// <returns>Агрегированные показатели завершённых тренировок.</returns>
         public static WorkoutStatistics Calculate(IEnumerable<WorkoutSession> sessions, IEnumerable<MuscleGroup> groups)
         {
             ArgumentNullException.ThrowIfNull(sessions);

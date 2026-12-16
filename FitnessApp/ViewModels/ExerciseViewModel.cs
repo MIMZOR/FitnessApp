@@ -1,4 +1,4 @@
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FitnessApp.Helpers;
 using FitnessApp.Models;
@@ -23,11 +23,6 @@ namespace FitnessApp.ViewModels
         [ObservableProperty] private string _newExerciseDesc = string.Empty;
         [ObservableProperty] private MuscleGroup? _selectedMuscleGroup;
 
-        /// <summary>
-        /// Создаёт модель представления справочника и загружает упражнения с группами мышц.
-        /// </summary>
-        /// <param name="service">Сервис справочника упражнений.</param>
-        /// <param name="dialogs">Сервис пользовательских сообщений.</param>
         public ExerciseViewModel(IExerciseService service, IUserDialogService dialogs)
         {
             _service = service;
@@ -35,9 +30,6 @@ namespace FitnessApp.ViewModels
             Reload();
         }
 
-        /// <summary>
-        /// Повторно загружает группы мышц и упражнения из базы данных, перехватывая ошибки доступа.
-        /// </summary>
         private void Reload()
         {
             try
@@ -54,9 +46,6 @@ namespace FitnessApp.ViewModels
             }
         }
 
-        /// <summary>
-        /// Проверяет и добавляет новое пользовательское упражнение в справочник.
-        /// </summary>
         [RelayCommand]
         private void AddExercise()
         {
@@ -88,10 +77,6 @@ namespace FitnessApp.ViewModels
             }
         }
 
-        /// <summary>
-        /// Запрашивает подтверждение и удаляет пользовательское упражнение, если оно не используется в подходах.
-        /// </summary>
-        /// <param name="exercise">Упражнение, выбранное для удаления.</param>
         [RelayCommand]
         private void DeleteExercise(Exercise exercise)
         {

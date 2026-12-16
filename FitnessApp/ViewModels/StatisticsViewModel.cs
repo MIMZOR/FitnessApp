@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using FitnessApp.Models;
 using FitnessApp.Services;
@@ -23,12 +23,6 @@ namespace FitnessApp.ViewModels
         [ObservableProperty] private int _totalReps;
         [ObservableProperty] private decimal _totalVolume;
 
-        /// <summary>
-        /// Создаёт модель представления статистики и выполняет первую загрузку данных.
-        /// </summary>
-        /// <param name="facade">Фасад операций статистики и тренировок.</param>
-        /// <param name="session">Хранилище текущего пользователя.</param>
-        /// <param name="dialogs">Сервис пользовательских сообщений.</param>
         public StatisticsViewModel(IFitnessFacade facade, ISession session, IUserDialogService dialogs)
         {
             _facade = facade;
@@ -37,17 +31,11 @@ namespace FitnessApp.ViewModels
             LoadStatistics();
         }
 
-        /// <summary>
-        /// Повторно загружает статистику, например после завершения новой тренировки.
-        /// </summary>
         public void Refresh()
         {
             LoadStatistics();
         }
 
-        /// <summary>
-        /// Загружает сессии и справочник групп, рассчитывает итоги по завершённым тренировкам и обновляет коллекции.
-        /// </summary>
         private void LoadStatistics()
         {
             try

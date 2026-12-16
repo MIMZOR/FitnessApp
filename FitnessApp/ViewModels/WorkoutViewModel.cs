@@ -3,21 +3,21 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FitnessApp.Helpers;
 using FitnessApp.Models;
-using FitnessApp.Services.Facades;
 using FitnessApp.Services.Interfaces;
 using FitnessApp.Services.States;
 
 namespace FitnessApp.ViewModels
 {
     /// <summary>
-    /// Модель представления экрана тренировки: выбор дня, добавление подходов,
-    /// завершение сессии. Использует паттерн «Состояние» для управления доступными действиями.
+    /// Модель представления экрана тренировки: выбор дня, поиск упражнения, удобный ввод подхода,
+    /// завершение сессии и управление доступными действиями по паттерну «Состояние».
     /// </summary>
     public partial class WorkoutViewModel : ObservableObject
     {
         private readonly IFitnessFacade _facade;
         private readonly IUserDialogService _dialogs;
         private readonly int _userId;
+        private readonly List<Exercise> _allAvailableExercises = new();
 
         private WorkoutSession? _currentSession;
         private IWorkoutState _currentState;
@@ -28,42 +28,36 @@ namespace FitnessApp.ViewModels
 
         [ObservableProperty] private DayPlan? _selectedDay;
         [ObservableProperty] private Exercise? _selectedExercise;
-
         [ObservableProperty] private decimal _inputWeight;
-        [ObservableProperty] private int _inputReps;
+        [ObservableProperty] private int _inputReps = 10;
+        [ObservableProperty] private string _exerciseSearch = string.Empty;
         [ObservableProperty] private string _sessionStatus = "Выберите день для начала тренировки";
         [ObservableProperty] private bool _isWorkoutActive;
-
+        [ObservableProperty] private bool _isScheduleEmpty;
+        [ObservableProperty] private bool _hasSets;
+        [ObservableProperty] private int _sessionSetsCount;
+        [ObservableProperty] private decimal _sessionVolume;
         [ObservableProperty] private string _selectedDayTitle = "День не выбран";
         [ObservableProperty] private string _selectedExerciseTitle = "Упражнение не выбрано";
 
-        /// <summary>
-        /// Создаёт модель представления тренировки и загружает дни текущей недели.
-        /// </summary>
-        /// <param name="facade">Фасад операций тренировочных сессий и подходов.</param>
-        /// <param name="session">Хранилище текущего пользователя.</param>
-        /// <param name="dialogs">Сервис пользовательских сообщений.</param>
         public WorkoutViewModel(IFitnessFacade facade, ISession session, IUserDialogService dialogs)
         {
             _facade = facade;
             _dialogs = dialogs;
             _userId = session.CurrentUser?.UserId ?? 0;
-
             _currentState = new CompletedWorkoutState();
-            UpdateStateUI();
-            Refresh();
+            SessionStatus = "Выберите день для начала тренировки";
         }
 
-        /// <summary>
-        /// Сбрасывает выбранный день и повторно загружает расписание текущей недели из базы данных.
-        /// </summary>
         public void Refresh()
         {
             SelectedDay = null;
             SelectedExercise = null;
             _currentSession = null;
             _currentState = new CompletedWorkoutState();
-            UpdateStateUI();
+            SessionStatus = "Выберите день для начала тренировки";
+            IsWorkoutActive = false;
+            IsScheduleEmpty = false;
 
             try
             {
@@ -75,108 +69,176 @@ namespace FitnessApp.ViewModels
             }
         }
 
-        /// <summary>
-        /// Загружает дни текущей недели и предупреждает, если расписание ещё не создано.
-        /// </summary>
         private void LoadDays()
         {
             WeekDays.Clear();
             var days = _facade.GetDaysForCurrentWeek(_userId);
-            if (!days.Any())
+            IsScheduleEmpty = !days.Any();
+            if (IsScheduleEmpty)
             {
-                _dialogs.ShowWarning("У вас нет расписания на эту неделю. Сначала заполните расписание!", "Внимание");
+                SessionStatus = "Расписание на эту неделю пока не заполнено";
                 return;
             }
+
             foreach (var day in days) WeekDays.Add(day);
+
+            var preferred = days.FirstOrDefault(d => d.PlanDate.Date == DateTime.Today.Date && !d.IsRestDay && d.MuscleGroupId.HasValue)
+                ?? days.FirstOrDefault(d => !d.IsRestDay && d.MuscleGroupId.HasValue);
+            if (preferred != null) SelectedDay = preferred;
         }
 
-        /// <summary>
-        /// Применяет текущее состояние тренировки к тексту статуса и доступности команд интерфейса.
-        /// </summary>
         private void UpdateStateUI()
         {
             SessionStatus = _currentState.GetStatusMessage();
             IsWorkoutActive = _currentState.CanAddSet;
         }
 
-        /// <summary>
-        /// Обрабатывает выбор дня: загружает сессию, подходы и упражнения, переводя экран в допустимое состояние.
-        /// </summary>
-        /// <param name="value">Выбранный план дня либо null при сбросе выбора.</param>
+        private void ApplyExerciseFilter()
+        {
+            string query = (ExerciseSearch ?? string.Empty).Trim();
+            var filtered = _allAvailableExercises.Where(e =>
+                query.Length == 0
+                || e.Name.Contains(query, StringComparison.OrdinalIgnoreCase)
+                || (e.Description?.Contains(query, StringComparison.OrdinalIgnoreCase) ?? false)).ToList();
+
+            AvailableExercises.Clear();
+            foreach (var exercise in filtered) AvailableExercises.Add(exercise);
+
+            if (SelectedExercise != null && !AvailableExercises.Contains(SelectedExercise))
+            {
+                SelectedExercise = null;
+            }
+        }
+
+        private void RecalculateSessionTotals()
+        {
+            SessionSetsCount = SetLogs.Count;
+            SessionVolume = SetLogs.Sum(s => s.Weight * s.Reps);
+            HasSets = SetLogs.Count > 0;
+        }
+
+        partial void OnExerciseSearchChanged(string value)
+        {
+            ApplyExerciseFilter();
+        }
+
         partial void OnSelectedDayChanged(DayPlan? value)
         {
+            _allAvailableExercises.Clear();
             AvailableExercises.Clear();
+            ExerciseSearch = string.Empty;
             SelectedExercise = null;
             SelectedExerciseTitle = "Упражнение не выбрано";
             SetLogs.Clear();
+            RecalculateSessionTotals();
+            InputWeight = 0;
+            InputReps = 10;
             _currentSession = null;
 
             if (value == null)
             {
-                _currentState = new CompletedWorkoutState();
-                UpdateStateUI();
+                SelectedDayTitle = "День не выбран";
+                SetIdleState("Выберите день для начала тренировки");
                 return;
             }
 
-            SelectedDayTitle = $"{value.DayOfWeek} ({value.MuscleGroup?.Name ?? "Без группы"})";
+            SelectedDayTitle = $"{value.DayOfWeek} · {value.MuscleGroup?.Name ?? "Без группы"}";
 
             if (value.IsRestDay)
             {
                 _dialogs.ShowInfo("Это день отдыха. Восстановите силы!", "Отдых");
-                _currentState = new CompletedWorkoutState();
-                UpdateStateUI();
+                SetIdleState("Это день отдыха — восстановите силы перед следующей тренировкой");
                 return;
             }
 
             if (value.MuscleGroupId == null)
             {
                 _dialogs.ShowWarning("На этот день не назначена группа мышц в расписании!", "Внимание");
-                _currentState = new CompletedWorkoutState();
-                UpdateStateUI();
+                SetIdleState("Назначьте группу мышц для этого дня в расписании");
                 return;
             }
 
             try
             {
                 _currentSession = _facade.GetOrCreateSessionForDay(_userId, value.DayPlanId);
-
                 _currentState = _currentSession.Status == "Active" ? new ActiveWorkoutState() : new CompletedWorkoutState();
                 UpdateStateUI();
 
                 var existingSets = _facade.GetSetsForSession(_currentSession.WorkoutSessionId);
                 foreach (var set in existingSets) SetLogs.Add(set);
+                RecalculateSessionTotals();
 
-                var exercises = _facade.GetExercisesByMuscleGroup(value.MuscleGroupId.Value);
-                if (!exercises.Any())
-                {
-                    _dialogs.ShowWarning("В справочнике нет упражнений для этой группы мышц!", "Внимание");
-                    return;
-                }
-
-                foreach (var ex in exercises) AvailableExercises.Add(ex);
+                _allAvailableExercises.AddRange(_facade.GetExercisesByMuscleGroup(value.MuscleGroupId.Value));
+                ApplyExerciseFilter();
             }
             catch (Exception ex)
             {
                 _currentSession = null;
-                _currentState = new CompletedWorkoutState();
-                UpdateStateUI();
+                SetIdleState("Не удалось открыть тренировку. Проверьте доступность базы данных");
                 _dialogs.ShowError($"Не удалось открыть тренировку: {ex.Message}", "Ошибка базы данных");
             }
         }
 
-        /// <summary>
-        /// Обновляет заголовок панели ввода при выборе упражнения.
-        /// </summary>
-        /// <param name="value">Выбранное упражнение либо null.</param>
-        partial void OnSelectedExerciseChanged(Exercise? value)
+        private void SetIdleState(string message)
         {
-            if (value != null)
-                SelectedExerciseTitle = value.Name;
+            _currentState = new CompletedWorkoutState();
+            IsWorkoutActive = false;
+            SessionStatus = message;
         }
 
-        /// <summary>
-        /// Проверяет состояние тренировки и введённые значения, после чего сохраняет новый подход.
-        /// </summary>
+        partial void OnSelectedExerciseChanged(Exercise? value)
+        {
+            if (value == null)
+            {
+                SelectedExerciseTitle = "Упражнение не выбрано";
+                return;
+            }
+
+            SelectedExerciseTitle = value.Name;
+            var previous = SetLogs.LastOrDefault(s => s.ExerciseId == value.ExerciseId);
+            if (previous != null)
+            {
+                InputWeight = previous.Weight;
+                InputReps = previous.Reps;
+            }
+            else
+            {
+                InputWeight = 0;
+                InputReps = 10;
+            }
+        }
+
+        [RelayCommand]
+        private void IncreaseWeight()
+        {
+            InputWeight = Math.Min(10_000m, InputWeight + 2.5m);
+        }
+
+        [RelayCommand]
+        private void DecreaseWeight()
+        {
+            InputWeight = Math.Max(0m, InputWeight - 2.5m);
+        }
+
+        [RelayCommand]
+        private void IncreaseReps()
+        {
+            InputReps = Math.Min(10_000, InputReps + 1);
+        }
+
+        [RelayCommand]
+        private void DecreaseReps()
+        {
+            InputReps = Math.Max(1, InputReps - 1);
+        }
+
+        [RelayCommand]
+        private void ResetInput()
+        {
+            InputWeight = 0;
+            InputReps = 10;
+        }
+
         [RelayCommand]
         private void AddSet()
         {
@@ -203,9 +265,7 @@ namespace FitnessApp.ViewModels
                 var newSet = _facade.AddSet(_currentSession.WorkoutSessionId, SelectedExercise.ExerciseId, InputWeight, InputReps, SetLogs.Count + 1);
                 newSet.Exercise = SelectedExercise;
                 SetLogs.Add(newSet);
-
-                InputWeight = 0;
-                InputReps = 0;
+                RecalculateSessionTotals();
             }
             catch (Exception ex)
             {
@@ -213,9 +273,6 @@ namespace FitnessApp.ViewModels
             }
         }
 
-        /// <summary>
-        /// Завершает активную тренировку, переводит экран в состояние Completed и блокирует дальнейшие действия.
-        /// </summary>
         [RelayCommand]
         private void FinishWorkout()
         {

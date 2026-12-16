@@ -1,4 +1,4 @@
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using System.Text;
 
 namespace FitnessApp.Converters
@@ -15,11 +15,6 @@ namespace FitnessApp.Converters
         private const int SaltSize = 16;
         private const int HashSize = 32;
 
-        /// <summary>
-        /// Формирует защищённый хеш пароля алгоритмом PBKDF2-HMAC-SHA256 со случайной солью.
-        /// </summary>
-        /// <param name="password">Открытый пароль пользователя.</param>
-        /// <returns>Строка формата PBKDF2$итерации$соль$хеш в кодировке Base64.</returns>
         public static string HashPassword(string password)
         {
             ArgumentNullException.ThrowIfNull(password);
@@ -28,12 +23,6 @@ namespace FitnessApp.Converters
             return $"{Prefix}{Iterations}${Convert.ToBase64String(salt)}${Convert.ToBase64String(hash)}";
         }
 
-        /// <summary>
-        /// Проверяет открытый пароль по сохранённому хешу PBKDF2 или устаревшему SHA-256.
-        /// </summary>
-        /// <param name="password">Введённый пользователем пароль.</param>
-        /// <param name="storedHash">Сохранённое в базе значение хеша.</param>
-        /// <returns>true, если пароль соответствует хешу; иначе false.</returns>
         public static bool VerifyPassword(string password, string storedHash)
         {
             if (string.IsNullOrEmpty(password) || string.IsNullOrWhiteSpace(storedHash))
@@ -77,11 +66,6 @@ namespace FitnessApp.Converters
             }
         }
 
-        /// <summary>
-        /// Определяет, является ли сохранённое значение устаревшим хешем SHA-256 из 64 шестнадцатеричных символов.
-        /// </summary>
-        /// <param name="storedHash">Сохранённое значение хеша.</param>
-        /// <returns>true для поддерживаемого устаревшего формата; иначе false.</returns>
         public static bool IsLegacyHash(string storedHash)
         {
             if (string.IsNullOrEmpty(storedHash) || storedHash.Length != 64)
@@ -98,11 +82,6 @@ namespace FitnessApp.Converters
             return true;
         }
 
-        /// <summary>
-        /// Вычисляет устаревший несоолённый SHA-256 хеш для проверки ранее сохранённых паролей.
-        /// </summary>
-        /// <param name="rawData">Строка, для которой вычисляется хеш.</param>
-        /// <returns>64 шестнадцатеричных символа в нижнем регистре.</returns>
         public static string ComputeSha256Hash(string rawData)
         {
             using SHA256 sha256Hash = SHA256.Create();
