@@ -8,14 +8,24 @@ using System.Windows;
 namespace FitnessApp.Services
 {
     /// <summary>
-    /// Сервис навигации между окнами приложения (экран входа и панель управления).
+    /// Сервис навигации между окнами приложения: экран входа и главная панель.
     /// </summary>
     public class NavigationService : INavigationService
     {
         private readonly IServiceProvider _provider;
 
-        public NavigationService(IServiceProvider provider) => _provider = provider;
+        /// <summary>
+        /// Создаёт сервис навигации с контейнером внедрения зависимостей.
+        /// </summary>
+        /// <param name="provider">Контейнер, из которого разрешаются модели представления окон.</param>
+        public NavigationService(IServiceProvider provider)
+        {
+            _provider = provider;
+        }
 
+        /// <summary>
+        /// Создаёт окно входа с новой моделью представления и закрывает остальные окна приложения.
+        /// </summary>
         public void ShowLogin()
         {
             var view = new LoginView
@@ -26,13 +36,26 @@ namespace FitnessApp.Services
             CloseOthers(view);
         }
 
+        /// <summary>
+        /// Создаёт главное окно, инициализирует его модель представления пользователем и закрывает остальные окна.
+        /// </summary>
+        /// <param name="user">Успешно аутентифицированный пользователь.</param>
         public void ShowDashboard(User user)
         {
-            var dashboard = new DashboardWindow(user, _provider);
+            var viewModel = _provider.GetRequiredService<DashboardViewModel>();
+            viewModel.Initialize(user);
+            var dashboard = new DashboardWindow
+            {
+                DataContext = viewModel
+            };
             dashboard.Show();
             CloseOthers(dashboard);
         }
 
+        /// <summary>
+        /// Закрывает все открытые окна приложения, кроме указанного.
+        /// </summary>
+        /// <param name="keep">Окно, которое должно остаться открытым.</param>
         private static void CloseOthers(Window keep)
         {
             foreach (var w in Application.Current.Windows.OfType<Window>().ToList())

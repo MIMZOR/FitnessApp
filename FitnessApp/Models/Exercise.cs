@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace FitnessApp.Models
 {
     /// <summary>
@@ -7,8 +9,10 @@ namespace FitnessApp.Models
     {
         public int ExerciseId { get; set; }
 
+        [MaxLength(100)]
         public string Name { get; set; } = string.Empty;
 
+        [MaxLength(1000)]
         public string Description { get; set; } = string.Empty;
 
         public int MuscleGroupId { get; set; }

@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace FitnessApp.Models
@@ -32,6 +33,7 @@ namespace FitnessApp.Models
         }
 
         private string _title = string.Empty;
+        [MaxLength(100)]
         public string Title
         {
             get => _title;
@@ -43,6 +45,7 @@ namespace FitnessApp.Models
         }
 
         private string _notes = string.Empty;
+        [MaxLength(1000)]
         public string Notes { get => _notes; set => SetProperty(ref _notes, value); }
 
         private bool _isRestDay;

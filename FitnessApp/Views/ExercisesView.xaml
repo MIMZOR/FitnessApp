@@ -1,4 +1,4 @@
-﻿<UserControl x:Class="FitnessApp.Views.ExercisesView"
+<UserControl x:Class="FitnessApp.Views.ExercisesView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="clr-namespace:FitnessApp.ViewModels" Cursor="">
@@ -28,7 +28,7 @@
                 <!-- Левая часть: Название и группа -->
                 <StackPanel Grid.Column="0" Margin="0,0,15,0">
                     <TextBlock Text="Название упражнения" Foreground="#576574" Margin="0,0,0,5"/>
-                    <TextBox Text="{Binding NewExerciseName, UpdateSourceTrigger=PropertyChanged}" Height="35" VerticalContentAlignment="Center" Margin="0,0,0,10"/>
+                    <TextBox Text="{Binding NewExerciseName, UpdateSourceTrigger=PropertyChanged}" MaxLength="100" Height="35" VerticalContentAlignment="Center" Margin="0,0,0,10"/>
                     
                     <TextBlock Text="Группа мышц" Foreground="#576574" Margin="0,0,0,5"/>
                     <ComboBox ItemsSource="{Binding MuscleGroups}" DisplayMemberPath="Name" 
@@ -38,7 +38,7 @@
                 <!-- Правая часть: Описание и кнопка -->
                 <StackPanel Grid.Column="1" Margin="0,0,15,0">
                     <TextBlock Text="Описание (техника выполнения, советы)" Foreground="#576574" Margin="0,0,0,5"/>
-                    <TextBox Text="{Binding NewExerciseDesc, UpdateSourceTrigger=PropertyChanged}" 
+                    <TextBox Text="{Binding NewExerciseDesc, UpdateSourceTrigger=PropertyChanged}" MaxLength="1000"
                              Height="80" TextWrapping="Wrap" AcceptsReturn="True" 
                              VerticalScrollBarVisibility="Auto" Padding="5"/>
                 </StackPanel>

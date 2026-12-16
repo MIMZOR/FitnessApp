@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace FitnessApp.Models
 {
@@ -25,8 +26,21 @@ namespace FitnessApp.Models
         [MaxLength(255)]
         public string Notes { get; set; } = string.Empty;
 
-        public DayPlan DayPlan { get; set; } = null!;
+        public User User { get; set; } = null!;
+
+        public DayPlan? DayPlan { get; set; }
 
         public ICollection<SetLog> SetLogs { get; set; } = new List<SetLog>();
+
+        /// <summary>
+        /// Локализованное представление статуса тренировки для интерфейса.
+        /// </summary>
+        [NotMapped]
+        public string StatusDisplay => Status switch
+        {
+            "Active" => "Активна",
+            "Completed" => "Завершена",
+            _ => Status
+        };
     }
 }

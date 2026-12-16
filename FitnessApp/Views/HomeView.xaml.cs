@@ -7,6 +7,9 @@ namespace FitnessApp.Views
     /// </summary>
     public partial class HomeView : UserControl
     {
+        /// <summary>
+        /// Инициализирует компоненты стартовой страницы.
+        /// </summary>
         public HomeView()
         {
             InitializeComponent();

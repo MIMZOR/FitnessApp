@@ -1,4 +1,4 @@
-﻿using System.Windows.Controls;
+using System.Windows.Controls;
 
 namespace FitnessApp.Views
 {
@@ -7,6 +7,9 @@ namespace FitnessApp.Views
     /// </summary>
     public partial class ExercisesView : UserControl
     {
+        /// <summary>
+        /// Инициализирует компоненты представления справочника упражнений.
+        /// </summary>
         public ExercisesView()
         {
             InitializeComponent();

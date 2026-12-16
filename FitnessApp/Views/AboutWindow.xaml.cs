@@ -19,6 +19,8 @@ namespace FitnessApp.Views
         /// <summary>
         /// Закрывает окно «О проекте».
         /// </summary>
+        /// <param name="sender">Кнопка закрытия окна.</param>
+        /// <param name="e">Аргументы события нажатия.</param>
         private void Close_Click(object sender, RoutedEventArgs e)
         {
             Close();

@@ -1,4 +1,4 @@
-﻿<UserControl x:Class="FitnessApp.Views.ScheduleView"
+<UserControl x:Class="FitnessApp.Views.ScheduleView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="clr-namespace:FitnessApp.ViewModels"
@@ -235,7 +235,7 @@
                     <StackPanel Grid.Row="2"
                                 Visibility="{Binding SelectedDay.IsRestDay, Converter={StaticResource InverseBoolToVis}, FallbackValue=Visible}">
                         <TextBlock Text="Название тренировки" Foreground="#576574" Margin="0,0,0,5"/>
-                        <TextBox Text="{Binding SelectedDay.Title, UpdateSourceTrigger=PropertyChanged, TargetNullValue=''}"
+                        <TextBox Text="{Binding SelectedDay.Title, UpdateSourceTrigger=PropertyChanged, TargetNullValue=''}" MaxLength="100"
                                  Height="35" Padding="8,0" FontSize="14" VerticalContentAlignment="Center"
                                  BorderBrush="#D1D8E0" Margin="0,0,0,15"/>
 
@@ -248,7 +248,7 @@
                     <!-- Заметки -->
                     <StackPanel Grid.Row="3">
                         <TextBlock Text="Заметки" Foreground="#576574" Margin="0,0,0,5"/>
-                        <TextBox Text="{Binding SelectedDay.Notes, UpdateSourceTrigger=PropertyChanged, TargetNullValue=''}"
+                        <TextBox Text="{Binding SelectedDay.Notes, UpdateSourceTrigger=PropertyChanged, TargetNullValue=''}" MaxLength="1000"
                                  Height="80" TextWrapping="Wrap" AcceptsReturn="True"
                                  VerticalScrollBarVisibility="Auto" Padding="8" BorderBrush="#D1D8E0"/>
                     </StackPanel>

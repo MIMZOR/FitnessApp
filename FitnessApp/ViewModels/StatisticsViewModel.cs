@@ -1,20 +1,18 @@
-using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using FitnessApp.Models;
-using FitnessApp.Services.Facades;
+using FitnessApp.Services;
 using FitnessApp.Services.Interfaces;
 
 namespace FitnessApp.ViewModels
 {
     /// <summary>
-    /// Модель представления для экрана статистики тренировок.
+    /// Модель представления экрана статистики завершённых тренировок.
     /// </summary>
     public partial class StatisticsViewModel : ObservableObject
     {
-        private readonly FitnessFacade _facade;
+        private readonly IFitnessFacade _facade;
+        private readonly IUserDialogService _dialogs;
         private readonly int _userId;
 
         public ObservableCollection<WorkoutSession> RecentSessions { get; } = new();
@@ -25,51 +23,71 @@ namespace FitnessApp.ViewModels
         [ObservableProperty] private int _totalReps;
         [ObservableProperty] private decimal _totalVolume;
 
-        public StatisticsViewModel(FitnessFacade facade, ISession session)
+        /// <summary>
+        /// Создаёт модель представления статистики и выполняет первую загрузку данных.
+        /// </summary>
+        /// <param name="facade">Фасад операций статистики и тренировок.</param>
+        /// <param name="session">Хранилище текущего пользователя.</param>
+        /// <param name="dialogs">Сервис пользовательских сообщений.</param>
+        public StatisticsViewModel(IFitnessFacade facade, ISession session, IUserDialogService dialogs)
         {
             _facade = facade;
+            _dialogs = dialogs;
             _userId = session.CurrentUser?.UserId ?? 0;
             LoadStatistics();
         }
 
+        /// <summary>
+        /// Повторно загружает статистику, например после завершения новой тренировки.
+        /// </summary>
+        public void Refresh()
+        {
+            LoadStatistics();
+        }
+
+        /// <summary>
+        /// Загружает сессии и справочник групп, рассчитывает итоги по завершённым тренировкам и обновляет коллекции.
+        /// </summary>
         private void LoadStatistics()
         {
-            var sessions = _facade.GetUserSessionsForStatistics(_userId);
-            var groups = _facade.GetAllMuscleGroups();
-
-            TotalWorkouts = sessions.Count;
-            TotalSets = sessions.Sum(s => s.SetLogs.Count);
-            TotalReps = sessions.Sum(s => s.SetLogs.Sum(sl => sl.Reps));
-            TotalVolume = sessions.Sum(s => s.SetLogs.Sum(sl => sl.Weight * sl.Reps));
-
-            RecentSessions.Clear();
-            foreach (var session in sessions.Take(10))
+            try
             {
-                RecentSessions.Add(session);
-            }
+                var sessions = _facade.GetUserSessionsForStatistics(_userId);
+                var groups = _facade.GetAllMuscleGroups();
+                var statistics = WorkoutStatisticsCalculator.Calculate(sessions, groups);
 
-            MuscleStats.Clear();
-            var allSets = sessions.SelectMany(s => s.SetLogs).ToList();
+                TotalWorkouts = statistics.TotalWorkouts;
+                TotalSets = statistics.TotalSets;
+                TotalReps = statistics.TotalReps;
+                TotalVolume = statistics.TotalVolume;
 
-            foreach (var group in groups)
-            {
-                var setsInGroup = allSets
-                    .Where(sl => sl.Exercise != null && sl.Exercise.MuscleGroupId == group.MuscleGroupId)
-                    .ToList();
+                RecentSessions.Clear();
+                foreach (var session in sessions.Take(10))
+                {
+                    RecentSessions.Add(session);
+                }
 
-                if (setsInGroup.Any())
+                MuscleStats.Clear();
+                foreach (var muscle in statistics.MuscleGroups)
                 {
                     MuscleStats.Add(new MuscleGroupStat
                     {
-                        GroupName = group.Name,
-                        SetsCount = setsInGroup.Count,
-                        Volume = setsInGroup.Sum(sl => sl.Weight * sl.Reps)
+                        GroupName = muscle.GroupName,
+                        SetsCount = muscle.SetsCount,
+                        Volume = muscle.Volume
                     });
                 }
+            }
+            catch (Exception ex)
+            {
+                _dialogs.ShowError($"Не удалось рассчитать статистику: {ex.Message}", "Ошибка базы данных");
             }
         }
     }
 
+    /// <summary>
+    /// Строка статистики одной группы мышц для отображения в интерфейсе.
+    /// </summary>
     public class MuscleGroupStat
     {
         public string GroupName { get; set; } = string.Empty;

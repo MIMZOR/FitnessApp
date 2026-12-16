@@ -8,6 +8,9 @@ namespace FitnessApp.Views
     /// </summary>
     public partial class ScheduleView : UserControl
     {
+        /// <summary>
+        /// Инициализирует компоненты представления недельного расписания.
+        /// </summary>
         public ScheduleView()
         {
             InitializeComponent();

@@ -24,8 +24,8 @@
                 <TextBlock x:Name="AuthorText" Text="Игнатьев Максим Васильевич"
                            FontSize="15" Foreground="#2C3E50" Margin="0,3,0,15"/>
 
-                <TextBlock Text="Группа:" FontSize="14" FontWeight="SemiBold" Foreground="#7F8C8D"/>
-                <TextBlock x:Name="GroupText" Text="09.02.07 «Информационные системы и программирование» (укажите вашу группу)"
+                <TextBlock Text="Специальность:" FontSize="14" FontWeight="SemiBold" Foreground="#7F8C8D"/>
+                <TextBlock x:Name="PreparedByText" Text="09.02.07 «Информационные системы и программирование»"
                            FontSize="15" Foreground="#2C3E50" Margin="0,3,0,15" TextWrapping="Wrap"/>
 
                 <TextBlock Text="Описание:" FontSize="14" FontWeight="SemiBold" Foreground="#7F8C8D"/>

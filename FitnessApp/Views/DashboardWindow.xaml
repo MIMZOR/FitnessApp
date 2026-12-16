@@ -55,37 +55,37 @@
 
                 <!-- Меню -->
                 <StackPanel Grid.Row="1" Margin="10,0">
-                    <Button Click="Nav_Click" Tag="Главная" Style="{StaticResource MenuButton}">
+                    <Button Command="{Binding ShowHomeCommand}" Tag="Главная" Style="{StaticResource MenuButton}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="🏠" Margin="0,0,15,0" VerticalAlignment="Center"/>
                             <TextBlock Text="Главная" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
-                    <Button Click="StartWorkout_Click" Style="{StaticResource MenuButton}">
+                    <Button Command="{Binding OpenWorkoutCommand}" Style="{StaticResource MenuButton}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="🏋️" Margin="0,0,15,0" VerticalAlignment="Center"/>
                             <TextBlock Text="Тренировка" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
-                    <Button Click="Schedule_Click" Style="{StaticResource MenuButton}">
+                    <Button Command="{Binding OpenScheduleCommand}" Style="{StaticResource MenuButton}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="📅" Margin="0,0,15,0" VerticalAlignment="Center"/>
                             <TextBlock Text="Расписание" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
-                    <Button Click="Statistics_Click" Style="{StaticResource MenuButton}">
+                    <Button Command="{Binding OpenStatisticsCommand}" Style="{StaticResource MenuButton}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="📊" Margin="0,0,15,0" VerticalAlignment="Center"/>
                             <TextBlock Text="Статистика" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
-                    <Button Click="Exercises_Click" Style="{StaticResource MenuButton}">
+                    <Button Command="{Binding OpenExercisesCommand}" Style="{StaticResource MenuButton}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="🏃" Margin="0,0,15,0" VerticalAlignment="Center"/>
                             <TextBlock Text="Упражнения" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
-                    <Button Click="About_Click" Style="{StaticResource MenuButton}">
+                    <Button Command="{Binding ShowAboutCommand}" Style="{StaticResource MenuButton}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="ℹ️" Margin="0,0,15,0" VerticalAlignment="Center"/>
                             <TextBlock Text="О проекте" VerticalAlignment="Center"/>
@@ -102,11 +102,11 @@
                                        VerticalAlignment="Center" HorizontalAlignment="Center"/>
                         </Border>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="{Binding FirstName}" Foreground="White" FontWeight="SemiBold" FontSize="14"/>
-                            <TextBlock Text="{Binding Login, StringFormat='@{0}'}" Foreground="#BDC3C7" FontSize="12"/>
+                            <TextBlock Text="{Binding UserName}" Foreground="White" FontWeight="SemiBold" FontSize="14"/>
+                            <TextBlock Text="Личный дневник" Foreground="#BDC3C7" FontSize="12"/>
                         </StackPanel>
                     </StackPanel>
-                    <Button Content="Выйти" Click="Logout_Click" Background="#E74C3C" Foreground="White" 
+                    <Button Content="Выйти" Command="{Binding LogoutCommand}" Background="#E74C3C" Foreground="White"
                             BorderThickness="0" Padding="10,8" Cursor="Hand"/>
                 </StackPanel>
             </Grid>
@@ -122,12 +122,13 @@
 
             <!-- Заголовок и приветствие -->
             <StackPanel Grid.Row="0" Margin="0,0,0,30">
-                <TextBlock x:Name="PageTitle" Text="Главная" FontSize="32" FontWeight="Bold" Foreground="#2C3E50"/>
-                <TextBlock Text="{Binding FirstName, StringFormat='С возвращением, {0}!'}" Foreground="#7F8C8D" FontSize="16" Margin="0,5,0,0"/>
+                <TextBlock x:Name="PageTitle" Text="{Binding PageTitle}" FontSize="32" FontWeight="Bold" Foreground="#2C3E50"/>
+                <TextBlock Text="{Binding UserName, StringFormat='С возвращением, {0}!'}" Foreground="#7F8C8D" FontSize="16" Margin="0,5,0,0"/>
             </StackPanel>
 
             <!-- Сюда будут загружаться страницы -->
-            <ContentControl x:Name="MainContent" Grid.Row="1" Grid.RowSpan="2" Margin="0,10,0,0"/>
+            <ContentControl x:Name="MainContent" Grid.Row="1" Grid.RowSpan="2" Margin="0,10,0,0"
+                            Content="{Binding CurrentPage}"/>
         </Grid>
     </Grid>
 </Window>

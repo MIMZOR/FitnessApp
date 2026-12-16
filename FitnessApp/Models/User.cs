@@ -25,5 +25,7 @@ namespace FitnessApp.Models
         public bool IsActive { get; set; } = true;
 
         public ICollection<WeekPlan> WeekPlans { get; set; } = new List<WeekPlan>();
+
+        public ICollection<WorkoutSession> WorkoutSessions { get; set; } = new List<WorkoutSession>();
     }
 }

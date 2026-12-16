@@ -15,6 +15,10 @@ namespace FitnessApp.Services.States
 
         public bool CanFinish => true;
 
+        /// <summary>
+        /// Возвращает текст статуса для активной тренировки.
+        /// </summary>
+        /// <returns>Сообщение о том, что тренировка активна и подходы можно записывать.</returns>
         public string GetStatusMessage() => "Тренировка активна. Записывайте подходы!";
     }
 }

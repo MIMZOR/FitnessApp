@@ -1,4 +1,5 @@
 using FitnessApp.Data;
+using FitnessApp.Helpers;
 using FitnessApp.Models;
 using FitnessApp.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -13,11 +14,19 @@ namespace FitnessApp.Services
     {
         private readonly AppDbContext _context;
 
+        /// <summary>
+        /// Создаёт сервис расписания с внедрённым контекстом базы данных.
+        /// </summary>
+        /// <param name="context">Контекст EF Core для работы с планами тренировок.</param>
         public ScheduleService(AppDbContext context)
         {
             _context = context;
         }
 
+        /// <summary>
+        /// Возвращает справочник групп мышц, при необходимости заполняя его начальными значениями.
+        /// </summary>
+        /// <returns>Список групп мышц.</returns>
         public List<MuscleGroup> GetMuscleGroups()
         {
             var groups = _context.MuscleGroups.ToList();
@@ -35,9 +44,15 @@ namespace FitnessApp.Services
             return groups;
         }
 
+        /// <summary>
+        /// Находит недельный план пользователя или создаёт его вместе с семью планами дней.
+        /// </summary>
+        /// <param name="userId">Идентификатор пользователя.</param>
+        /// <param name="weekStartDate">Любая дата выбранной недели; нормализуется к понедельнику.</param>
+        /// <returns>Недельный план, список его дней и смещение номера недели относительно текущей.</returns>
         public (WeekPlan Week, List<DayPlan> Days, int DisplayNumber) GetOrCreateWeek(int userId, DateTime weekStartDate)
         {
-            var start = GetMonday(weekStartDate);
+            var start = WeekDateHelper.GetMonday(weekStartDate);
 
             var weekPlan = _context.WeekPlans
                 .FirstOrDefault(w => w.UserId == userId && w.WeekStartDate == start);
@@ -75,11 +90,15 @@ namespace FitnessApp.Services
                 .OrderBy(d => d.PlanDate)
                 .ToList();
 
-            int displayNumber = (int)((start - GetMonday(DateTime.Today)).TotalDays / 7);
+            int displayNumber = (int)((start - WeekDateHelper.GetMonday(DateTime.Today)).TotalDays / 7);
 
             return (weekPlan, daysList, displayNumber);
         }
 
+        /// <summary>
+        /// Сохраняет название, группу мышц, заметки и признак отдыха существующего плана дня.
+        /// </summary>
+        /// <param name="dayPlan">План дня с изменёнными значениями.</param>
         public void SaveDayPlan(DayPlan dayPlan)
         {
             var existing = _context.DayPlans.FirstOrDefault(d => d.DayPlanId == dayPlan.DayPlanId);
@@ -91,12 +110,6 @@ namespace FitnessApp.Services
             existing.IsRestDay = dayPlan.IsRestDay;
 
             _context.SaveChanges();
-        }
-
-        private static DateTime GetMonday(DateTime date)
-        {
-            int diff = ((int)date.DayOfWeek + 6) % 7;
-            return date.Date.AddDays(-diff);
         }
     }
 }
