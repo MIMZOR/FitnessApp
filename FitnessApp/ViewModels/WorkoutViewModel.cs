@@ -1,15 +1,20 @@
-﻿using System;
+using System;
 using System.Collections.ObjectModel;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FitnessApp.Models;
 using FitnessApp.Services.Facades;
+using FitnessApp.Services.Interfaces;
 using FitnessApp.Services.States;
 using System.Windows;
 
 namespace FitnessApp.ViewModels
 {
+    /// <summary>
+    /// Модель представления экрана тренировки: выбор дня, добавление подходов,
+    /// завершение сессии. Использует паттерн «Состояние» для управления доступными действиями.
+    /// </summary>
     public partial class WorkoutViewModel : ObservableObject
     {
         private readonly FitnessFacade _facade;
@@ -33,10 +38,10 @@ namespace FitnessApp.ViewModels
         [ObservableProperty] private string _selectedDayTitle = "День не выбран";
         [ObservableProperty] private string _selectedExerciseTitle = "Упражнение не выбрано";
 
-        public WorkoutViewModel(int userId)
+        public WorkoutViewModel(FitnessFacade facade, ISession session)
         {
-            _facade = new FitnessFacade();
-            _userId = userId;
+            _facade = facade;
+            _userId = session.CurrentUser?.UserId ?? 0;
 
             _currentState = new CompletedWorkoutState();
             UpdateStateUI();

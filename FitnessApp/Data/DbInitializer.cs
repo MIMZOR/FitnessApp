@@ -1,7 +1,10 @@
-﻿using FitnessApp.Models;
+using FitnessApp.Models;
 
 namespace FitnessApp.Data
 {
+    /// <summary>
+    /// Первичное наполнение базы данных: создание схемы и начальный справочник упражнений.
+    /// </summary>
     public static class DbInitializer
     {
         public static void Seed(AppDbContext context)

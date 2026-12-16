@@ -1,5 +1,6 @@
-﻿using FitnessApp.Data;
+using FitnessApp.Data;
 using FitnessApp.Services;
+using FitnessApp.Services.Facades;
 using FitnessApp.Services.Interfaces;
 using FitnessApp.ViewModels;
 using Microsoft.EntityFrameworkCore;
@@ -8,6 +9,10 @@ using System.Windows;
 
 namespace FitnessApp
 {
+    /// <summary>
+    /// Точка входа приложения: настраивает внедрение зависимостей,
+    /// инициализирует базу данных и открывает окно авторизации.
+    /// </summary>
     public partial class App : Application
     {
         public static IServiceProvider Services { get; private set; } = null!;
@@ -30,6 +35,9 @@ namespace FitnessApp
             services.AddTransient<AuthViewModel>();
             services.AddTransient<ExerciseViewModel>();
             services.AddTransient<ScheduleViewModel>();
+            services.AddTransient<FitnessFacade>();
+            services.AddTransient<WorkoutViewModel>();
+            services.AddTransient<StatisticsViewModel>();
 
             Services = services.BuildServiceProvider();
 

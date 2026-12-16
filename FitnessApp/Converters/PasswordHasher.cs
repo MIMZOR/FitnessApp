@@ -1,8 +1,11 @@
-﻿using System.Security.Cryptography;
+using System.Security.Cryptography;
 using System.Text;
 
 namespace FitnessApp.Converters
 {
+    /// <summary>
+    /// Утилита хеширования паролей (SHA-256 в шестнадцатеричном виде).
+    /// </summary>
     public static class PasswordHasher
     {
         public static string ComputeSha256Hash(string rawData)

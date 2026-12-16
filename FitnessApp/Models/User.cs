@@ -1,7 +1,10 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace FitnessApp.Models
 {
+    /// <summary>
+    /// Зарегистрированный пользователь системы «Фитнес-дневник».
+    /// </summary>
     public class User
     {
         public int UserId { get; set; }
@@ -16,7 +19,9 @@ namespace FitnessApp.Models
         public string FirstName { get; set; } = string.Empty;
 
         public DateTime CreatedAt { get; set; } = DateTime.Now;
+
         public DateTime UpdatedAt { get; set; } = DateTime.Now;
+
         public bool IsActive { get; set; } = true;
 
         public ICollection<WeekPlan> WeekPlans { get; set; } = new List<WeekPlan>();

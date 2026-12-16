@@ -1,91 +1,102 @@
-﻿using FitnessApp.Data;
+using FitnessApp.Data;
 using FitnessApp.Models;
 using FitnessApp.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using System.Globalization;
 
 namespace FitnessApp.Services
 {
+    /// <summary>
+    /// Сервис планирования тренировок: недельные планы, дневные планы и справочник групп мышц.
+    /// </summary>
     public class ScheduleService : IScheduleService
     {
-        private readonly IDbContextFactory<AppDbContext> _factory;
-        public ScheduleService(IDbContextFactory<AppDbContext> factory) => _factory = factory;
+        private readonly AppDbContext _context;
+
+        public ScheduleService(AppDbContext context)
+        {
+            _context = context;
+        }
 
         public List<MuscleGroup> GetMuscleGroups()
         {
-            using var context = _factory.CreateDbContext();
-            return context.MuscleGroups.ToList();
+            var groups = _context.MuscleGroups.ToList();
+            if (!groups.Any())
+            {
+                _context.MuscleGroups.AddRange(
+                    new MuscleGroup { Name = "Грудь", Description = "Грудные мышцы" },
+                    new MuscleGroup { Name = "Спина", Description = "Мышцы спины" },
+                    new MuscleGroup { Name = "Ноги", Description = "Мышцы ног" },
+                    new MuscleGroup { Name = "Руки", Description = "Бицепс и трицепс" }
+                );
+                _context.SaveChanges();
+                groups = _context.MuscleGroups.ToList();
+            }
+            return groups;
         }
 
         public (WeekPlan Week, List<DayPlan> Days, int DisplayNumber) GetOrCreateWeek(int userId, DateTime weekStartDate)
         {
-            using var context = _factory.CreateDbContext();
+            var start = GetMonday(weekStartDate);
 
-            var firstWeek = context.WeekPlans
-                .Where(w => w.UserId == userId)
-                .OrderBy(w => w.WeekStartDate)
-                .FirstOrDefault();
+            var weekPlan = _context.WeekPlans
+                .FirstOrDefault(w => w.UserId == userId && w.WeekStartDate == start);
 
-            if (firstWeek == null)
+            if (weekPlan == null)
             {
-                firstWeek = CreateWeek(context, userId, weekStartDate);
+                weekPlan = new WeekPlan
+                {
+                    UserId = userId,
+                    WeekStartDate = start,
+                    WeekNumber = ISOWeek.GetWeekOfYear(start),
+                    CreatedAt = DateTime.Now
+                };
+                _context.WeekPlans.Add(weekPlan);
+                _context.SaveChanges();
+
+                string[] days = { "Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс" };
+                for (int i = 0; i < 7; i++)
+                {
+                    _context.DayPlans.Add(new DayPlan
+                    {
+                        WeekPlanId = weekPlan.WeekPlanId,
+                        DayOfWeek = days[i],
+                        PlanDate = start.AddDays(i),
+                        MuscleGroupId = null,
+                        IsRestDay = i >= 5
+                    });
+                }
+                _context.SaveChanges();
             }
 
-            var week = context.WeekPlans
-                .FirstOrDefault(w => w.UserId == userId && w.WeekStartDate == weekStartDate);
-
-            if (week == null)
-            {
-                week = CreateWeek(context, userId, weekStartDate);
-            }
-
-            int daysDiff = (weekStartDate - firstWeek.WeekStartDate).Days;
-            int displayNumber = Math.Max(1, daysDiff / 7 + 1);
-
-            var days = context.DayPlans
+            var daysList = _context.DayPlans
                 .Include(d => d.MuscleGroup)
-                .Where(d => d.WeekPlanId == week.WeekPlanId)
+                .Where(d => d.WeekPlanId == weekPlan.WeekPlanId)
                 .OrderBy(d => d.PlanDate)
                 .ToList();
 
-            return (week, days, displayNumber);
+            int displayNumber = (int)((start - GetMonday(DateTime.Today)).TotalDays / 7);
+
+            return (weekPlan, daysList, displayNumber);
         }
 
         public void SaveDayPlan(DayPlan dayPlan)
         {
-            using var context = _factory.CreateDbContext();
-            var existing = context.DayPlans.FirstOrDefault(d => d.DayPlanId == dayPlan.DayPlanId);
+            var existing = _context.DayPlans.FirstOrDefault(d => d.DayPlanId == dayPlan.DayPlanId);
             if (existing == null) return;
 
             existing.Title = dayPlan.Title;
             existing.MuscleGroupId = dayPlan.MuscleGroupId;
-            existing.IsRestDay = dayPlan.IsRestDay;
             existing.Notes = dayPlan.Notes;
-            context.SaveChanges();
+            existing.IsRestDay = dayPlan.IsRestDay;
+
+            _context.SaveChanges();
         }
 
-        private WeekPlan CreateWeek(AppDbContext context, int userId, DateTime weekStartDate)
+        private static DateTime GetMonday(DateTime date)
         {
-            var week = new WeekPlan
-            {
-                UserId = userId,
-                WeekStartDate = weekStartDate,
-                WeekNumber = 1
-            };
-            context.WeekPlans.Add(week);
-            context.SaveChanges();
-
-            string[] dayNames = { "Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс" };
-            for (int i = 0; i < 7; i++)
-            {
-                context.DayPlans.Add(new DayPlan
-                {
-                    WeekPlanId = week.WeekPlanId,
-                    DayOfWeek = dayNames[i],
-                    PlanDate = weekStartDate.AddDays(i)
-                });
-            }
-            context.SaveChanges();
-            return week;
+            int diff = ((int)date.DayOfWeek + 6) % 7;
+            return date.Date.AddDays(-diff);
         }
     }
 }

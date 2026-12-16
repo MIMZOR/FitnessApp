@@ -12,7 +12,7 @@
 
         <TextBlock Grid.Row="0" Text="{Binding SessionStatus}" FontSize="18" FontWeight="SemiBold" Foreground="#3498DB" Margin="0,0,0,15"/>
 
-        <!-- БЛОК 1: Выбор дня -->
+        <!-- Выбор дня -->
         <Border Grid.Row="1" Background="White" CornerRadius="10" Padding="15" Margin="0,0,0,15">
             <StackPanel>
                 <TextBlock Text="1. Выберите день тренировки" FontWeight="Bold" Foreground="#2C3E50" Margin="0,0,0,10"/>
@@ -43,7 +43,7 @@
             </StackPanel>
         </Border>
 
-        <!-- БЛОК 2: Выбор упражнения и ввод -->
+        <!-- Выбор упражнения и ввод -->
         <Border Grid.Row="2" Background="White" CornerRadius="10" Padding="15" Margin="0,0,0,15">
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -62,7 +62,6 @@
                                 <Border x:Name="ExCard" Background="#F8F9FA" CornerRadius="5" Padding="10,5" Margin="0,0,0,5">
                                     <StackPanel>
                                         <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="#2C3E50"/>
-                                        <!-- TEXTWRAPPING: Текст будет переноситься на новую строку -->
                                         <TextBlock Text="{Binding Description}" FontSize="12" Foreground="#7F8C8D" TextWrapping="Wrap"/>
                                     </StackPanel>
                                 </Border>
@@ -98,7 +97,7 @@
             </Grid>
         </Border>
 
-        <!-- БЛОК 3: Список выполненных подходов -->
+        <!-- Список выполненных подходов -->
         <Border Grid.Row="3" Background="White" CornerRadius="10" Padding="20">
             <DockPanel>
                 <Button DockPanel.Dock="Bottom" Content="Завершить тренировку" Command="{Binding FinishWorkoutCommand}" 
@@ -120,7 +119,7 @@
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Text="{Binding SetNumber, StringFormat='Подход {0}:'}" FontWeight="Bold" Foreground="#2C3E50" Margin="0,0,15,0"/>
                                     <TextBlock Grid.Column="1" Text="{Binding Exercise.Name}" Foreground="#8E44AD" FontWeight="SemiBold"/>
-                                    <TextBlock Grid.Column="2" Text="{Binding Weight, StringFormat='{}{0} кг'}" Foreground="#3498DB" FontWeight="SemiBold"/>
+                                    <TextBlock Grid.Column="2" Text="{Binding Weight, StringFormat=' {}{0} кг '}" Foreground="#3498DB" FontWeight="SemiBold"/>
                                     <TextBlock Grid.Column="3" Text="{Binding Reps, StringFormat='{}{0} раз'}" Foreground="#27AE60" FontWeight="SemiBold"/>
                                 </Grid>
                             </Border>

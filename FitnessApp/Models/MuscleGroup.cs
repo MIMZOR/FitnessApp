@@ -1,7 +1,10 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace FitnessApp.Models
 {
+    /// <summary>
+    /// Группа мышц в справочнике (например, «Грудь», «Спина», «Ноги»).
+    /// </summary>
     public class MuscleGroup
     {
         public int MuscleGroupId { get; set; }

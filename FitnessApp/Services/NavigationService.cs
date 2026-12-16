@@ -1,4 +1,4 @@
-﻿using FitnessApp.Models;
+using FitnessApp.Models;
 using FitnessApp.Services.Interfaces;
 using FitnessApp.ViewModels;
 using FitnessApp.Views;
@@ -7,9 +7,13 @@ using System.Windows;
 
 namespace FitnessApp.Services
 {
+    /// <summary>
+    /// Сервис навигации между окнами приложения (экран входа и панель управления).
+    /// </summary>
     public class NavigationService : INavigationService
     {
         private readonly IServiceProvider _provider;
+
         public NavigationService(IServiceProvider provider) => _provider = provider;
 
         public void ShowLogin()
@@ -24,9 +28,9 @@ namespace FitnessApp.Services
 
         public void ShowDashboard(User user)
         {
-            var view = new DashboardWindow(user, _provider);
-            view.Show();
-            CloseOthers(view);
+            var dashboard = new DashboardWindow(user, _provider);
+            dashboard.Show();
+            CloseOthers(dashboard);
         }
 
         private static void CloseOthers(Window keep)

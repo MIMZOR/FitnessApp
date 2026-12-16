@@ -1,8 +1,11 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace FitnessApp.Models
 {
+    /// <summary>
+    /// План тренировки на один день недели в рамках недельного плана.
+    /// </summary>
     public partial class DayPlan : ObservableObject
     {
         private int _dayPlanId;
@@ -53,7 +56,6 @@ namespace FitnessApp.Models
             }
         }
 
-        // Синхронизируем ID и объект при выборе в ComboBox
         private MuscleGroup? _muscleGroup;
         public MuscleGroup? MuscleGroup
         {

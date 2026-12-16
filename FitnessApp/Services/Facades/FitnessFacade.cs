@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using FitnessApp.Data;
@@ -7,42 +7,49 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FitnessApp.Services.Facades
 {
+    /// <summary>
+    /// Фасад, объединяющий операции работы с расписанием, упражнениями и тренировками.
+    /// Скрывает от моделей представления детали доступа к базе данных (паттерн «Фасад»).
+    /// </summary>
     public class FitnessFacade
     {
-        private readonly AppDbContext _context;
+        private readonly IDbContextFactory<AppDbContext> _contextFactory;
 
-        public FitnessFacade()
+        public FitnessFacade(IDbContextFactory<AppDbContext> contextFactory)
         {
-            _context = new AppDbContext();
+            _contextFactory = contextFactory;
         }
 
-        // --- ЛОГИКА РАСПИСАНИЯ ---
         public List<DayPlan> GetDaysForCurrentWeek(int userId)
         {
+            using var context = _contextFactory.CreateDbContext();
+
             var startOfWeek = DateTime.Today.AddDays(-(int)DateTime.Today.DayOfWeek + (int)DayOfWeek.Monday);
-            var weekPlan = _context.WeekPlans.FirstOrDefault(w => w.UserId == userId && w.WeekStartDate == startOfWeek);
+            var weekPlan = context.WeekPlans.FirstOrDefault(w => w.UserId == userId && w.WeekStartDate == startOfWeek);
 
             if (weekPlan == null) return new List<DayPlan>();
 
-            return _context.DayPlans
+            return context.DayPlans
                 .Include(d => d.MuscleGroup)
                 .Where(d => d.WeekPlanId == weekPlan.WeekPlanId)
                 .OrderBy(d => d.PlanDate)
                 .ToList();
         }
 
-        // --- ЛОГИКА УПРАЖНЕНИЙ ---
         public List<Exercise> GetExercisesByMuscleGroup(int muscleGroupId)
         {
-            return _context.Exercises
+            using var context = _contextFactory.CreateDbContext();
+
+            return context.Exercises
                 .Where(e => e.MuscleGroupId == muscleGroupId)
                 .ToList();
         }
 
-        // --- ЛОГИКА ТРЕНИРОВКИ ---
         public WorkoutSession GetOrCreateSessionForDay(int userId, int dayPlanId)
         {
-            var session = _context.WorkoutSessions
+            using var context = _contextFactory.CreateDbContext();
+
+            var session = context.WorkoutSessions
                 .FirstOrDefault(s => s.UserId == userId && s.DayPlanId == dayPlanId && s.SessionDate.Date == DateTime.Today);
 
             if (session == null)
@@ -55,14 +62,16 @@ namespace FitnessApp.Services.Facades
                     StartedAt = DateTime.Now.TimeOfDay,
                     Status = "Active"
                 };
-                _context.WorkoutSessions.Add(session);
-                _context.SaveChanges();
+                context.WorkoutSessions.Add(session);
+                context.SaveChanges();
             }
             return session;
         }
 
         public SetLog AddSet(int sessionId, int exerciseId, int weight, int reps, int setNumber)
         {
+            using var context = _contextFactory.CreateDbContext();
+
             var newSet = new SetLog
             {
                 WorkoutSessionId = sessionId,
@@ -72,14 +81,16 @@ namespace FitnessApp.Services.Facades
                 Reps = reps,
                 CompletedAt = DateTime.Now.TimeOfDay
             };
-            _context.SetLogs.Add(newSet);
-            _context.SaveChanges();
+            context.SetLogs.Add(newSet);
+            context.SaveChanges();
             return newSet;
         }
 
         public List<SetLog> GetSetsForSession(int sessionId)
         {
-            return _context.SetLogs
+            using var context = _contextFactory.CreateDbContext();
+
+            return context.SetLogs
                 .Include(s => s.Exercise)
                 .Where(s => s.WorkoutSessionId == sessionId)
                 .OrderBy(s => s.SetNumber)
@@ -88,13 +99,35 @@ namespace FitnessApp.Services.Facades
 
         public void CompleteSession(int sessionId)
         {
-            var session = _context.WorkoutSessions.Find(sessionId);
+            using var context = _contextFactory.CreateDbContext();
+
+            var session = context.WorkoutSessions.Find(sessionId);
             if (session != null)
             {
                 session.Status = "Completed";
                 session.FinishedAt = DateTime.Now.TimeOfDay;
-                _context.SaveChanges();
+                context.SaveChanges();
             }
+        }
+
+        public List<WorkoutSession> GetUserSessionsForStatistics(int userId)
+        {
+            using var context = _contextFactory.CreateDbContext();
+
+            return context.WorkoutSessions
+                .Include(s => s.SetLogs)
+                    .ThenInclude(sl => sl.Exercise)
+                        .ThenInclude(e => e.MuscleGroup)
+                .Where(s => s.UserId == userId)
+                .OrderByDescending(s => s.SessionDate)
+                .ToList();
+        }
+
+        public List<MuscleGroup> GetAllMuscleGroups()
+        {
+            using var context = _contextFactory.CreateDbContext();
+
+            return context.MuscleGroups.ToList();
         }
     }
 }

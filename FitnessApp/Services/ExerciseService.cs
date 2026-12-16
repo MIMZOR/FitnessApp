@@ -1,13 +1,17 @@
-﻿using FitnessApp.Data;
+using FitnessApp.Data;
 using FitnessApp.Models;
 using FitnessApp.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 namespace FitnessApp.Services
 {
+    /// <summary>
+    /// Сервис работы со справочником упражнений и групп мышц.
+    /// </summary>
     public class ExerciseService : IExerciseService
     {
         private readonly IDbContextFactory<AppDbContext> _factory;
+
         public ExerciseService(IDbContextFactory<AppDbContext> factory) => _factory = factory;
 
         public List<Exercise> GetAll()

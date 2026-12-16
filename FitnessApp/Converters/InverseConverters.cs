@@ -1,9 +1,12 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.Windows;
 using System.Windows.Data;
 
 namespace FitnessApp.Converters
 {
+    /// <summary>
+    /// Конвертер, инвертирующий логическое значение (true ↔ false).
+    /// </summary>
     public class InverseBoolConverter : IValueConverter
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)

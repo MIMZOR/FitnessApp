@@ -1,12 +1,18 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace FitnessApp.Models
 {
+    /// <summary>
+    /// План тренировок пользователя на одну неделю.
+    /// </summary>
     public class WeekPlan
     {
         public int WeekPlanId { get; set; }
+
         public int UserId { get; set; }
+
         public DateTime WeekStartDate { get; set; }
+
         public int WeekNumber { get; set; }
 
         [MaxLength(255)]

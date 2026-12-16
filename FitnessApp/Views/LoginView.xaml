@@ -1,7 +1,6 @@
 ﻿<Window x:Class="FitnessApp.Views.LoginView"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:vm="clr-namespace:FitnessApp.ViewModels"
         Title="Вход в систему" Height="550" Width="400" 
         WindowStartupLocation="CenterScreen" Background="#F0F4F8">
 
@@ -26,7 +25,7 @@
                     </Style>
                 </TabControl.Resources>
 
-                <!-- ВКЛАДКА 1: ВХОД -->
+                <!-- ВХОД -->
                 <TabItem Header="Вход">
                     <StackPanel Margin="0,20,0,0">
                         <TextBlock Text="Логин" Foreground="#576574" Margin="0,0,0,5"/>
@@ -46,29 +45,33 @@
                     </StackPanel>
                 </TabItem>
 
-                <!-- ВКЛАДКА 2: РЕГИСТРАЦИЯ -->
+                <!-- РЕГИСТРАЦИЯ -->
                 <TabItem Header="Регистрация">
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
                         <StackPanel Margin="0,20,0,0">
-                            <TextBlock Text="Ваше Имя" Foreground="#576574" Margin="0,0,0,5"/>
+                            <TextBlock Text="Имя" Foreground="#576574" Margin="0,0,0,5"/>
                             <TextBox Text="{Binding FirstName, UpdateSourceTrigger=PropertyChanged}" 
-                                     Height="35" Padding="5,0" FontSize="14" VerticalContentAlignment="Center" 
-                                     BorderBrush="#D1D8E0" Margin="0,0,0,15"/>
+                             MaxLength="50" Height="35" Padding="5,0" FontSize="14" VerticalContentAlignment="Center" 
+                             BorderBrush="#D1D8E0" Margin="0,0,0,10"/>  
 
                             <TextBlock Text="Логин" Foreground="#576574" Margin="0,0,0,5"/>
                             <TextBox Text="{Binding Login, UpdateSourceTrigger=PropertyChanged}" 
-                                     Height="35" Padding="5,0" FontSize="14" VerticalContentAlignment="Center" 
-                                     BorderBrush="#D1D8E0" Margin="0,0,0,15"/>
+                             MaxLength="20" Height="35" Padding="5,0" FontSize="14" VerticalContentAlignment="Center" 
+                             BorderBrush="#D1D8E0" Margin="0,0,0,10"/>  
 
                             <TextBlock Text="Пароль" Foreground="#576574" Margin="0,0,0,5"/>
                             <PasswordBox x:Name="RegPasswordBox" 
-                                         Height="35" Padding="5,0" FontSize="14" VerticalContentAlignment="Center" 
-                                         BorderBrush="#D1D8E0" Margin="0,0,0,15"
-                                         PasswordChanged="RegPasswordBox_PasswordChanged"/>
+                             MaxLength="32" Height="35" Padding="5,0" FontSize="14" VerticalContentAlignment="Center" 
+                             BorderBrush="#D1D8E0" Margin="0,0,0,5"
+                             PasswordChanged="RegPasswordBox_PasswordChanged"/>
+
+                            <!-- Вывод ошибки валидации -->
+                            <TextBlock Text="{Binding ValidationError}" Foreground="#E74C3C" FontSize="12" 
+                            TextWrapping="Wrap" Margin="0,0,0,10" MinHeight="16"/>
 
                             <Button Content="Зарегистрироваться" Command="{Binding RegisterActionCommand}" 
-                                    Height="40" Background="#3498DB" Foreground="White" 
-                                    FontSize="16" FontWeight="SemiBold" Cursor="Hand" Margin="0,10,0,0"/>
+            Height="40" Background="#3498DB" Foreground="White" 
+            FontSize="16" FontWeight="SemiBold" Cursor="Hand" Margin="0,10,0,0"/>
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>

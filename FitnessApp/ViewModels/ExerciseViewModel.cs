@@ -1,4 +1,4 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FitnessApp.Models;
 using FitnessApp.Services.Interfaces;
@@ -7,11 +7,15 @@ using System.Windows;
 
 namespace FitnessApp.ViewModels
 {
+    /// <summary>
+    /// Модель представления экрана «Упражнения»: справочник, добавление и удаление упражнений.
+    /// </summary>
     public partial class ExerciseViewModel : ObservableObject
     {
         private readonly IExerciseService _service;
 
         public ObservableCollection<Exercise> Exercises { get; } = new();
+
         public ObservableCollection<MuscleGroup> MuscleGroups { get; } = new();
 
         [ObservableProperty] private string _newExerciseName = string.Empty;

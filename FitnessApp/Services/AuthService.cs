@@ -1,4 +1,4 @@
-﻿using FitnessApp.Converters;
+using FitnessApp.Converters;
 using FitnessApp.Data;
 using FitnessApp.Models;
 using FitnessApp.Services.Interfaces;
@@ -6,9 +6,13 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FitnessApp.Services
 {
+    /// <summary>
+    /// Сервис аутентификации: проверка логина/пароля и регистрация новых пользователей.
+    /// </summary>
     public class AuthService : IAuthService
     {
         private readonly IDbContextFactory<AppDbContext> _factory;
+
         public AuthService(IDbContextFactory<AppDbContext> factory) => _factory = factory;
 
         public User? Login(string login, string password)

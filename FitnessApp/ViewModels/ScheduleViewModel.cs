@@ -1,106 +1,118 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+using System;
+using System.Collections.ObjectModel;
+using System.Globalization;
+using System.Linq;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FitnessApp.Models;
 using FitnessApp.Services.Interfaces;
-using System.Collections.ObjectModel;
 using System.Windows;
 
 namespace FitnessApp.ViewModels
 {
+    /// <summary>
+    /// Модель представления экрана «Моё расписание»:
+    /// загрузка плана тренировок на неделю, навигация по неделям и сохранение плана дня.
+    /// </summary>
     public partial class ScheduleViewModel : ObservableObject
     {
-        private readonly IScheduleService _service;
+        private readonly IScheduleService _scheduleService;
         private readonly ISession _session;
-        private DateTime _weekStart;
+        private DateTime _currentWeekStart;
 
         public ObservableCollection<DayPlan> WeekDays { get; } = new();
         public ObservableCollection<MuscleGroup> MuscleGroups { get; } = new();
 
         [ObservableProperty] private DayPlan? _selectedDay;
-        [ObservableProperty] private string _weekTitle = string.Empty;
-        [ObservableProperty] private bool _canGoPrevious;
-        [ObservableProperty] private bool _isCurrentWeek;
+        [ObservableProperty] private int _displayNumber;
 
-        public ScheduleViewModel(IScheduleService service, ISession session)
+        public string WeekTitle => $"Неделя {ISOWeek.GetWeekOfYear(_currentWeekStart)}, {_currentWeekStart:yyyy}";
+
+        public bool IsCurrentWeek => _currentWeekStart.Date == GetMonday(DateTime.Today).Date;
+
+        public ScheduleViewModel(IScheduleService scheduleService, ISession session)
         {
-            _service = service;
+            _scheduleService = scheduleService;
             _session = session;
-            _weekStart = GetMonday(DateTime.Today);
 
             LoadMuscleGroups();
-            Load();
+            _currentWeekStart = GetMonday(DateTime.Today);
+            LoadWeek(_currentWeekStart);
         }
 
-        private static DateTime GetMonday(DateTime d)
-            => d.Date.AddDays(-(((int)d.DayOfWeek + 6) % 7));
+        private static DateTime GetMonday(DateTime date)
+        {
+            int diff = ((int)date.DayOfWeek + 6) % 7;
+            return date.Date.AddDays(-diff);
+        }
 
         private void LoadMuscleGroups()
         {
             MuscleGroups.Clear();
-            foreach (var g in _service.GetMuscleGroups())
-                MuscleGroups.Add(g);
+            foreach (var group in _scheduleService.GetMuscleGroups())
+            {
+                MuscleGroups.Add(group);
+            }
         }
 
-        private void Load(int? preferredDayId = null)
+        private void LoadWeek(DateTime weekDate)
         {
-            var userId = _session.CurrentUser?.UserId;
-            if (userId == null) return;
+            int userId = _session.CurrentUser?.UserId ?? 0;
+            if (userId == 0) return;
 
-            try
+            var (_, days, displayNumber) = _scheduleService.GetOrCreateWeek(userId, weekDate);
+            DisplayNumber = displayNumber;
+
+            WeekDays.Clear();
+            foreach (var day in days)
             {
-                var (week, days, displayNumber) = _service.GetOrCreateWeek(userId.Value, _weekStart);
-
-                WeekTitle = $"Неделя {displayNumber}";
-                CanGoPrevious = displayNumber > 1;
-                IsCurrentWeek = _weekStart == GetMonday(DateTime.Today);
-
-                WeekDays.Clear();
-                foreach (var d in days) WeekDays.Add(d);
-
-                var today = DateTime.Today;
-                SelectedDay = (preferredDayId.HasValue
-                        ? WeekDays.FirstOrDefault(d => d.DayPlanId == preferredDayId.Value)
-                        : null)
-                    ?? WeekDays.FirstOrDefault();
+                WeekDays.Add(day);
             }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Ошибка загрузки расписания: {ex.Message}", "Ошибка");
-            }
+
+            SelectedDay = WeekDays.FirstOrDefault(d => d.PlanDate.Date == DateTime.Today.Date)
+                          ?? WeekDays.FirstOrDefault();
+
+            OnPropertyChanged(nameof(WeekTitle));
+            OnPropertyChanged(nameof(IsCurrentWeek));
         }
 
         [RelayCommand]
         private void PreviousWeek()
         {
-            if (!CanGoPrevious) return;
-            _weekStart = _weekStart.AddDays(-7);
-            Load();
+            _currentWeekStart = _currentWeekStart.AddDays(-7);
+            LoadWeek(_currentWeekStart);
         }
 
         [RelayCommand]
         private void NextWeek()
         {
-            _weekStart = _weekStart.AddDays(7);
-            Load();
+            _currentWeekStart = _currentWeekStart.AddDays(7);
+            LoadWeek(_currentWeekStart);
         }
 
         [RelayCommand]
         private void GoToCurrentWeek()
         {
-            _weekStart = GetMonday(DateTime.Today);
-            Load();
+            _currentWeekStart = GetMonday(DateTime.Today);
+            LoadWeek(_currentWeekStart);
         }
 
         [RelayCommand]
         private void SaveDayPlan()
         {
             if (SelectedDay == null) return;
-            var id = SelectedDay.DayPlanId;
+
             try
             {
-                _service.SaveDayPlan(SelectedDay);
-                Load(id);
-                MessageBox.Show("План сохранён!", "Успех");
+                int savedDayId = SelectedDay.DayPlanId;
+                _scheduleService.SaveDayPlan(SelectedDay);
+
+                LoadWeek(_currentWeekStart);
+
+                SelectedDay = WeekDays.FirstOrDefault(d => d.DayPlanId == savedDayId)
+                              ?? WeekDays.FirstOrDefault();
+
+                MessageBox.Show("План на день сохранен!", "Успех");
             }
             catch (Exception ex)
             {
